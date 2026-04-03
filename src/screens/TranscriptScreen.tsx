@@ -8,6 +8,7 @@ import {
   Modal,
   Alert,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
@@ -22,6 +23,8 @@ import {
   FileText,
   Subtitles,
   File,
+  X,
+  AlertCircle,
 } from 'lucide-react-native';
 import * as ExpoClipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -29,18 +32,21 @@ import { useTheme } from '@src/theme/ThemeContext';
 import { layout } from '@src/theme';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { useTranscript } from '@src/hooks/useTranscript';
+import { useTranslation } from '@src/hooks/useTranslation';
 import { useVideoSync } from '@/hooks/useVideoSync';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { SearchBar } from '@/components/SearchBar';
 import { LanguageSelector } from '@/components/LanguageSelector';
+import { TranslateButton } from '@/components/TranslateButton';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
-import type { TranscriptSegment as TranscriptSegmentType } from '@/types';
+import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { TRANSLATION_LANGUAGES } from '@/constants/config';
 
 const ICON = 22;
 const STROKE = 1.8;
@@ -70,14 +76,45 @@ export function TranscriptScreen() {
     clearError,
   } = useTranscript();
 
+  const {
+    isTranslating,
+    isTranslated,
+    translatedSegments,
+    translationError,
+    targetLanguage,
+    translate,
+    showOriginal,
+    clearError: clearTranslationError,
+    resetTranslation,
+  } = useTranslation();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  const { activeSegmentIndex, setCurrentTime, handleSegmentPress, playerRef } =
-    useVideoSync(transcript?.segments || [], transcript?.videoId);
+  const displaySegments = useMemo((): TranscriptSegmentType[] => {
+    if (!transcript) return [];
+    if (isTranslated && translatedSegments.length > 0) return translatedSegments;
+    return transcript.segments;
+  }, [transcript, isTranslated, translatedSegments]);
+
+  const targetLangDisplayName = useMemo(() => {
+    if (!targetLanguage) return '';
+    return (
+      TRANSLATION_LANGUAGES.find((l) => l.code === targetLanguage)?.name ?? targetLanguage
+    );
+  }, [targetLanguage]);
+
+  const { activeSegmentIndex, setCurrentTime, handleSegmentPress, playerRef } = useVideoSync(
+    displaySegments,
+    transcript?.videoId
+  );
 
   const flashListRef = useRef<FlashListRef<TranscriptSegmentType>>(null);
+
+  useEffect(() => {
+    resetTranslation();
+  }, [transcript?.videoId, selectedLanguage, resetTranslation]);
 
   // Fetch when URL changes only; language switches use handleLanguageChange + revert on error
   useEffect(() => {
@@ -101,22 +138,22 @@ export function TranscriptScreen() {
   }, [transcript, addToHistory]);
 
   const filteredSegments = useMemo(() => {
-    if (!transcript?.segments) return [];
-    if (!searchQuery.trim()) return transcript.segments;
-    return transcript.segments.filter((segment) =>
+    if (!displaySegments.length) return [];
+    if (!searchQuery.trim()) return displaySegments;
+    return displaySegments.filter((segment) =>
       segment.text.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [transcript?.segments, searchQuery]);
+  }, [displaySegments, searchQuery]);
 
   const scrollToListIndex = useMemo(() => {
     if (!transcript || activeSegmentIndex < 0) return -1;
-    const active = transcript.segments[activeSegmentIndex];
+    const active = displaySegments[activeSegmentIndex];
     if (!active) return -1;
     if (!searchQuery.trim()) return activeSegmentIndex;
     return filteredSegments.findIndex(
       (s) => s.start === active.start && s.text === active.text
     );
-  }, [transcript, activeSegmentIndex, filteredSegments, searchQuery]);
+  }, [transcript, activeSegmentIndex, filteredSegments, searchQuery, displaySegments]);
 
   useEffect(() => {
     if (scrollToListIndex < 0 || !flashListRef.current) return;
@@ -138,8 +175,8 @@ export function TranscriptScreen() {
 
   const handleCopyAll = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (transcript) {
-      const text = transcript.segments.map((s) => s.text).join('\n');
+    if (transcript && displaySegments.length) {
+      const text = displaySegments.map((s) => s.text).join('\n');
       await ExpoClipboard.setStringAsync(text);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
@@ -147,8 +184,8 @@ export function TranscriptScreen() {
 
   const handleShare = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    if (transcript) {
-      const text = transcript.segments.map((s) => s.text).join('\n');
+    if (transcript && displaySegments.length) {
+      const text = displaySegments.map((s) => s.text).join('\n');
       await Share.share({
         message: `${transcript.title}\n\n${text}`,
       });
@@ -157,12 +194,18 @@ export function TranscriptScreen() {
 
   const handleExport = async (format: 'txt' | 'srt' | 'pdf') => {
     if (!transcript) return;
+    const payload: VideoTranscript = {
+      ...transcript,
+      segments: displaySegments,
+      language:
+        isTranslated && targetLanguage ? targetLanguage : transcript.language,
+    };
     setExporting(true);
     setExportMenuOpen(false);
     try {
-      if (format === 'txt') await exportAsTxt(transcript);
-      if (format === 'srt') await exportAsSrt(transcript);
-      if (format === 'pdf') await exportAsPdf(transcript);
+      if (format === 'txt') await exportAsTxt(payload);
+      if (format === 'srt') await exportAsSrt(payload);
+      if (format === 'pdf') await exportAsPdf(payload);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Could not export transcript';
@@ -278,6 +321,17 @@ export function TranscriptScreen() {
                 Export
               </Text>
             </TouchableOpacity>
+            <TranslateButton
+              sourceLang={selectedLanguage}
+              segments={transcript.segments}
+              isTranslating={isTranslating}
+              isTranslated={isTranslated}
+              targetLanguage={targetLanguage}
+              onTranslate={(code) =>
+                translate(transcript.segments, selectedLanguage, code)
+              }
+              onShowOriginal={showOriginal}
+            />
             {languages.length > 0 && (
               <LanguageSelector
                 languages={languages}
@@ -286,10 +340,75 @@ export function TranscriptScreen() {
               />
             )}
           </View>
+          {translationError ? (
+            <View
+              style={[
+                styles.translationErrorBanner,
+                {
+                  backgroundColor: colors.accentSoft,
+                  borderBottomColor: colors.border,
+                },
+              ]}
+            >
+              <AlertCircle size={16} color={colors.accent} strokeWidth={2} />
+              <Text
+                style={[
+                  styles.translationErrorText,
+                  { color: colors.accent, fontFamily: layout.font.body },
+                ]}
+              >
+                {translationError}
+              </Text>
+              <Pressable
+                onPress={() => clearTranslationError()}
+                hitSlop={12}
+                accessibilityLabel="Dismiss translation error"
+              >
+                <X size={18} color={colors.textSecondary} strokeWidth={2} />
+              </Pressable>
+            </View>
+          ) : null}
+          {isTranslated && targetLangDisplayName ? (
+            <View
+              style={[
+                styles.translationBadge,
+                {
+                  backgroundColor: colors.surfaceElevated,
+                  borderBottomColor: colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.translationBadgeText,
+                  { color: colors.textSecondary, fontFamily: layout.font.body },
+                ]}
+              >
+                Translated to {targetLangDisplayName}
+              </Text>
+              <Text style={[styles.translationBadgeSep, { color: colors.textMuted }]}> · </Text>
+              <TouchableOpacity
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  showOriginal();
+                }}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+              >
+                <Text
+                  style={[
+                    styles.translationBadgeLink,
+                    { color: colors.accent, fontFamily: layout.font.bodySemiBold },
+                  ]}
+                >
+                  Show Original
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           <SearchBar onSearch={handleSearch} />
           <View style={styles.listWrap}>
             <TranscriptView
-              segments={transcript.segments}
+              segments={displaySegments}
               activeIndex={activeSegmentIndex}
               onSegmentPress={handleSegmentPress}
               durationLabel={transcript.duration}
@@ -445,6 +564,36 @@ const styles = StyleSheet.create({
     padding: layout.spacing.sm,
   },
   actionLabel: { fontSize: 14, fontFamily: layout.font.body },
+  translationErrorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: layout.spacing.md,
+    paddingVertical: layout.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  translationErrorText: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  translationBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    paddingHorizontal: layout.spacing.md,
+    paddingVertical: layout.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  translationBadgeText: {
+    fontSize: 13,
+  },
+  translationBadgeSep: {
+    fontSize: 13,
+  },
+  translationBadgeLink: {
+    fontSize: 13,
+  },
   listWrap: { flex: 1 },
   sheet: { flex: 1 },
   exportBackdrop: {

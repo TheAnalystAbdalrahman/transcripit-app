@@ -1,0 +1,154 @@
+import { useState, useCallback } from 'react';
+import { config } from '@/constants/config';
+import type { TranscriptSegment } from '@/types';
+
+const TRANSLATE_TIMEOUT_MS = 120_000;
+
+interface TranslateResponse {
+  segments?: TranscriptSegment[];
+}
+
+function parseSegments(data: unknown): TranscriptSegment[] | null {
+  if (!data || typeof data !== 'object') return null;
+  const raw = data as TranslateResponse & { data?: TranslateResponse };
+  const segments = raw.segments ?? raw.data?.segments;
+  if (!Array.isArray(segments)) return null;
+  return segments.map((s) => ({
+    start: Number(s.start),
+    duration: Number(s.duration),
+    text: String(s.text ?? ''),
+  }));
+}
+
+function messageForStatus(status: number): string | null {
+  switch (status) {
+    case 400:
+      return 'Invalid translation request. Check your languages and try again.';
+    case 429:
+      return 'Too many translation requests. Please wait and try again.';
+    case 503:
+      return 'Translation is temporarily unavailable. Please try again later.';
+    default:
+      return null;
+  }
+}
+
+interface UseTranslationReturn {
+  isTranslating: boolean;
+  isTranslated: boolean;
+  translatedSegments: TranscriptSegment[];
+  translationError: string | null;
+  targetLanguage: string | null;
+  translate: (
+    segments: TranscriptSegment[],
+    sourceLang: string,
+    targetLang: string
+  ) => Promise<void>;
+  showOriginal: () => void;
+  clearError: () => void;
+  resetTranslation: () => void;
+}
+
+export function useTranslation(): UseTranslationReturn {
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [isTranslated, setIsTranslated] = useState(false);
+  const [translatedSegments, setTranslatedSegments] = useState<TranscriptSegment[]>([]);
+  const [translationError, setTranslationError] = useState<string | null>(null);
+  const [targetLanguage, setTargetLanguage] = useState<string | null>(null);
+
+  const clearError = useCallback(() => setTranslationError(null), []);
+
+  const resetTranslation = useCallback(() => {
+    setIsTranslating(false);
+    setIsTranslated(false);
+    setTranslatedSegments([]);
+    setTranslationError(null);
+    setTargetLanguage(null);
+  }, []);
+
+  const showOriginal = useCallback(() => {
+    setIsTranslated(false);
+  }, []);
+
+  const translate = useCallback(
+    async (segments: TranscriptSegment[], sourceLang: string, targetLang: string) => {
+      if (targetLang === sourceLang) {
+        setTranslationError('Choose a different language than the transcript language.');
+        return;
+      }
+      setIsTranslating(true);
+      setTranslationError(null);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
+      try {
+        const res = await fetch(config.translateUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            segments,
+            source_lang: sourceLang,
+            target_lang: targetLang,
+          }),
+        });
+        clearTimeout(timeoutId);
+
+        const data: unknown = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const specific = messageForStatus(res.status);
+          const fallback =
+            typeof data === 'object' &&
+            data !== null &&
+            'message' in data &&
+            typeof (data as { message: unknown }).message === 'string'
+              ? (data as { message: string }).message
+              : `Translation failed (${res.status})`;
+          setTranslationError(specific ?? fallback);
+          return;
+        }
+
+        const parsed = parseSegments(data);
+        if (!parsed || parsed.length === 0) {
+          setTranslationError('Invalid response from translation service.');
+          return;
+        }
+
+        setTranslatedSegments(parsed);
+        setTargetLanguage(targetLang);
+        setIsTranslated(true);
+      } catch (e) {
+        clearTimeout(timeoutId);
+        if (e instanceof Error && e.name === 'AbortError') {
+          setTranslationError('Translation took too long. Please try again.');
+          return;
+        }
+        const isNetwork =
+          e instanceof TypeError ||
+          (e instanceof Error &&
+            (/network|fetch|Failed to fetch/i.test(e.message) ||
+              e.message === 'Network request failed'));
+        if (isNetwork) {
+          setTranslationError('Network error. Check your connection and try again.');
+          return;
+        }
+        const msg = e instanceof Error ? e.message : 'Translation failed';
+        setTranslationError(msg);
+      } finally {
+        setIsTranslating(false);
+      }
+    },
+    []
+  );
+
+  return {
+    isTranslating,
+    isTranslated,
+    translatedSegments,
+    translationError,
+    targetLanguage,
+    translate,
+    showOriginal,
+    clearError,
+    resetTranslation,
+  };
+}
