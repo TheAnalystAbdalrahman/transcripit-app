@@ -1,0 +1,204 @@
+import type { TranscriptSegment, VideoTranscript } from '@/types';
+import { config } from '@/constants/config';
+
+const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
+
+function isVideoId(value: string): boolean {
+  return VIDEO_ID_PATTERN.test(value);
+}
+
+export function extractVideoId(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+  if (isVideoId(trimmed)) return trimmed;
+
+  let urlString = trimmed;
+  if (!/^https?:\/\//i.test(urlString)) {
+    urlString = `https://${urlString}`;
+  }
+
+  let url: URL;
+  try {
+    url = new URL(urlString);
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+
+  if (host === 'youtu.be') {
+    const id = url.pathname.split('/').filter(Boolean)[0]?.split('?')[0];
+    return id && isVideoId(id) ? id : null;
+  }
+
+  const isYouTubeHost =
+    host === 'youtube.com' ||
+    host === 'm.youtube.com' ||
+    host === 'music.youtube.com' ||
+    host.endsWith('.youtube.com') ||
+    host.endsWith('.youtube-nocookie.com');
+
+  if (!isYouTubeHost) return null;
+
+  const path = url.pathname;
+  if (path === '/watch' || path.startsWith('/watch/')) {
+    const v = url.searchParams.get('v');
+    if (v && isVideoId(v)) return v;
+  }
+
+  const shortPath = path.match(
+    /^\/(shorts|embed|v|live)\/([a-zA-Z0-9_-]{11})/
+  );
+  if (shortPath && isVideoId(shortPath[2])) return shortPath[2];
+
+  return null;
+}
+
+export function isValidYouTubeUrl(url: string): boolean {
+  return extractVideoId(url) !== null;
+}
+
+export function buildYouTubeUrl(videoId: string): string {
+  return `https://www.youtube.com/watch?v=${videoId}`;
+}
+
+/**
+ * API returns segment `start` / `duration` in milliseconds.
+ * The player, useVideoSync, and timestamps use seconds.
+ */
+function normalizeSegmentsFromApi(
+  segments: { start: number; duration: number; text: string }[]
+): TranscriptSegment[] {
+  return segments.map((s) => ({
+    start: s.start / 1000,
+    duration: s.duration / 1000,
+    text: s.text,
+  }));
+}
+
+async function fetchVideoMeta(videoId: string): Promise<{
+  title: string;
+  thumbnail: string;
+}> {
+  try {
+    const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`
+    );
+    if (!res.ok) throw new Error('oEmbed failed');
+    const json = (await res.json()) as {
+      title?: string;
+      thumbnail_url?: string;
+    };
+    return {
+      title: json.title ?? `Video ${videoId}`,
+      thumbnail:
+        json.thumbnail_url ??
+        `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+    };
+  } catch {
+    return {
+      title: `Video ${videoId}`,
+      thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+    };
+  }
+}
+
+export async function fetchYouTubeTranscript(
+  urlOrId: string,
+  language = 'en'
+): Promise<VideoTranscript> {
+  const videoId =
+    extractVideoId(urlOrId) ??
+    (isVideoId(urlOrId.trim()) ? urlOrId.trim() : null);
+
+  if (!videoId) throw new Error('Invalid YouTube URL');
+
+  const apiUrl = `${config.apiUrl}/transcript/${videoId}?language=${language}`;
+  console.log('[TranscripIt] Fetching from:', apiUrl);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const [response, meta] = await Promise.all([
+      fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
+        signal: controller.signal,
+      }),
+      fetchVideoMeta(videoId),
+    ]);
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Server error ${response.status}: ${errorText}`);
+    }
+
+    const body = (await response.json()) as {
+      success?: boolean;
+      message?: string;
+      data?: {
+        videoId?: string;
+        segments?: { start: number; duration: number; text: string }[];
+        title?: string;
+        thumbnail?: string;
+        duration?: string;
+        language?: string;
+        fullText?: string;
+        cached?: boolean;
+      };
+    };
+
+    if (!body.success || !body.data) {
+      throw new Error(body.message || 'Server returned an error');
+    }
+
+    const data = body.data;
+
+    if (!data.segments?.length) {
+      throw new Error('No captions available for this video.');
+    }
+
+    const segments = normalizeSegmentsFromApi(data.segments);
+
+    return {
+      videoId: data.videoId ?? videoId,
+      title: data.title ?? meta.title,
+      thumbnail: data.thumbnail ?? meta.thumbnail,
+      duration: data.duration ?? formatDuration(segments),
+      language: data.language ?? language,
+      segments,
+    };
+  } catch (err: unknown) {
+    clearTimeout(timeoutId);
+    if (
+      err &&
+      typeof err === 'object' &&
+      'name' in err &&
+      (err as { name?: string }).name === 'AbortError'
+    ) {
+      throw new Error('Request timed out. Check your connection.');
+    }
+    throw err;
+  }
+}
+
+/** Total runtime label from segments whose times are in seconds. */
+function formatDuration(segments: { start: number; duration: number }[]): string {
+  if (!segments.length) return '0:00';
+  const last = segments[segments.length - 1];
+  const total = last.start + last.duration;
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = Math.floor(total % 60);
+  if (h > 0) {
+    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  }
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
