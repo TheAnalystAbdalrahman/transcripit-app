@@ -24,10 +24,12 @@ import {
   Trash2,
   Star,
   ChevronRight,
+  Smartphone as SmartphoneIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { layout } from '@src/theme';
 import { useTheme } from '@src/theme/ThemeContext';
+import type { ThemePreference } from '@src/theme/tokens';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { Card } from '@src/components/ui/Card';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -68,14 +70,17 @@ function AppearanceAnimatedIcon() {
 }
 
 function ThemeToggle() {
-  const { colors, mode, setMode } = useTheme();
+  // Driven by `preference`, not the resolved `mode`: with System selected the
+  // resolved mode is light or dark, which would highlight the wrong segment.
+  const { colors, preference, setPreference } = useTheme();
   const options: {
     label: string;
-    value: 'light' | 'dark';
+    value: ThemePreference;
     icon: typeof Sun;
   }[] = [
     { label: 'Light', value: 'light', icon: Sun },
     { label: 'Dark', value: 'dark', icon: Moon },
+    { label: 'System', value: 'system', icon: SmartphoneIcon },
   ];
 
   return (
@@ -89,14 +94,14 @@ function ThemeToggle() {
       }}
     >
       {options.map(({ label, value, icon: Icon }) => {
-        const isActive = mode === value;
+        const isActive = preference === value;
         return (
           <Pressable
             key={value}
             onPress={() => {
               if (!isActive) {
                 Haptics.selectionAsync();
-                setMode(value);
+                setPreference(value);
               }
             }}
             style={{
