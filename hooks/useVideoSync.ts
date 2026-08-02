@@ -1,6 +1,14 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { TranscriptSegment } from '@/types';
 
+export interface UseVideoSyncOptions {
+  /**
+   * Playback time in milliseconds. When provided, drives the active segment instead of the
+   * video player’s internal time (e.g. background audio).
+   */
+  externalTime?: number | null;
+}
+
 interface UseVideoSyncReturn {
   currentTime: number;
   activeSegmentIndex: number;
@@ -11,12 +19,19 @@ interface UseVideoSyncReturn {
 
 export function useVideoSync(
   segments: TranscriptSegment[],
-  videoId?: string
+  videoId?: string,
+  options?: UseVideoSyncOptions
 ): UseVideoSyncReturn {
   const [currentTime, setCurrentTime] = useState(0);
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(-1);
   const playerRef = useRef<any>(null);
   const lastVideoIdRef = useRef<string | undefined>(undefined);
+
+  const externalTime = options?.externalTime;
+  const effectiveTime =
+    externalTime != null && Number.isFinite(externalTime)
+      ? externalTime / 1000
+      : currentTime;
 
   useEffect(() => {
     if (videoId !== undefined && videoId !== lastVideoIdRef.current) {
@@ -38,11 +53,11 @@ export function useVideoSync(
         ? nextSegment.start
         : segment.start + segment.duration;
 
-      return currentTime >= segment.start && currentTime < segmentEnd;
+      return effectiveTime >= segment.start && effectiveTime < segmentEnd;
     });
 
     setActiveSegmentIndex(index);
-  }, [currentTime, segments]);
+  }, [effectiveTime, segments]);
 
   const handleSegmentPress = useCallback((startTime: number) => {
     if (playerRef.current) {
@@ -52,7 +67,7 @@ export function useVideoSync(
   }, []);
 
   return {
-    currentTime,
+    currentTime: effectiveTime,
     activeSegmentIndex,
     setCurrentTime,
     handleSegmentPress,

@@ -1,13 +1,13 @@
 export const config = {
   apiUrl: __DEV__
-    ? 'http://10.0.2.2:3000/api/v1'
+    ? 'http://192.168.7.200:3000/api/v1'
     : 'https://your-production-api.com/api/v1',
   translateUrl: __DEV__
-    ? 'http://10.0.2.2:3000/api/v1/translate'
+    ? 'http://192.168.7.200:3000/api/v1/translate'
     : 'https://your-production-api.com/api/v1/translate',
   maxHistoryItems: 10,
   searchDebounceMs: 300,
-  cacheExpirationMs: 24 * 60 * 60 * 1000, // 24 hours
+  cacheExpirationMs: 24 * 60 * 60 * 1000,
 } as const;
 
 /** Target languages offered in the translate UI (ISO-style codes). */

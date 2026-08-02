@@ -25,6 +25,8 @@ import {
   File,
   X,
   AlertCircle,
+  Headphones,
+  Pause,
 } from 'lucide-react-native';
 import * as ExpoClipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -34,6 +36,7 @@ import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { useTranscript } from '@src/hooks/useTranscript';
 import { useTranslation } from '@src/hooks/useTranslation';
 import { useVideoSync } from '@/hooks/useVideoSync';
+import { useAudio } from '@src/context/AudioContext';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { SearchBar } from '@/components/SearchBar';
@@ -42,6 +45,7 @@ import { TranslateButton } from '@/components/TranslateButton';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
+import { MiniPlayer } from '@/components/MiniPlayer';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
 import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
@@ -105,9 +109,27 @@ export function TranscriptScreen() {
     );
   }, [targetLanguage]);
 
+  const {
+    isPlaying: audioPlaying,
+    isLoading: audioLoading,
+    position: audioPosition,
+    currentVideoId: audioVideoId,
+    error: audioError,
+    loadAndPlay,
+    pause: pauseAudio,
+    isCurrentVideo,
+    clearError: clearAudioError,
+  } = useAudio();
+
   const { activeSegmentIndex, setCurrentTime, handleSegmentPress, playerRef } = useVideoSync(
     displaySegments,
-    transcript?.videoId
+    transcript?.videoId,
+    {
+      externalTime:
+        transcript && audioPlaying && isCurrentVideo(transcript.videoId)
+          ? audioPosition * 1000
+          : undefined,
+    }
   );
 
   const flashListRef = useRef<FlashListRef<TranscriptSegmentType>>(null);
@@ -230,6 +252,22 @@ export function TranscriptScreen() {
     setSearchQuery(query);
   }, []);
 
+  const handleListen = async () => {
+    if (!transcript) return;
+    clearAudioError();
+    if (audioPlaying && isCurrentVideo(transcript.videoId)) {
+      await pauseAudio();
+    } else {
+      await loadAndPlay(
+        transcript.videoId,
+        transcript.title,
+        transcript.thumbnail ?? ''
+      );
+    }
+  };
+
+  const miniPlayerPad = audioVideoId ? 120 : 0;
+
   return (
     <Animated.View
       style={[
@@ -321,6 +359,27 @@ export function TranscriptScreen() {
                 Export
               </Text>
             </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => void handleListen()}
+              style={styles.actionBtn}
+              disabled={audioLoading && isCurrentVideo(transcript.videoId)}
+            >
+              {audioLoading && isCurrentVideo(transcript.videoId) ? (
+                <ActivityIndicator size="small" color={colors.accent} />
+              ) : audioPlaying && isCurrentVideo(transcript.videoId) ? (
+                <>
+                  <Pause size={ICON} color={colors.accent} strokeWidth={STROKE} />
+                  <Text style={[styles.actionLabel, { color: colors.accent }]}>Playing</Text>
+                </>
+              ) : (
+                <>
+                  <Headphones size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
+                  <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
+                    Listen
+                  </Text>
+                </>
+              )}
+            </TouchableOpacity>
             <TranslateButton
               sourceLang={selectedLanguage}
               segments={transcript.segments}
@@ -340,6 +399,34 @@ export function TranscriptScreen() {
               />
             )}
           </View>
+          {audioError ? (
+            <View
+              style={[
+                styles.translationErrorBanner,
+                {
+                  backgroundColor: colors.accentSoft,
+                  borderBottomColor: colors.border,
+                },
+              ]}
+            >
+              <AlertCircle size={16} color={colors.accent} strokeWidth={2} />
+              <Text
+                style={[
+                  styles.translationErrorText,
+                  { color: colors.accent, fontFamily: layout.font.body },
+                ]}
+              >
+                {audioError}
+              </Text>
+              <Pressable
+                onPress={() => clearAudioError()}
+                hitSlop={12}
+                accessibilityLabel="Dismiss audio error"
+              >
+                <X size={18} color={colors.textSecondary} strokeWidth={2} />
+              </Pressable>
+            </View>
+          ) : null}
           {translationError ? (
             <View
               style={[
@@ -406,7 +493,7 @@ export function TranscriptScreen() {
             </View>
           ) : null}
           <SearchBar onSearch={handleSearch} />
-          <View style={styles.listWrap}>
+          <View style={[styles.listWrap, { paddingBottom: miniPlayerPad }]}>
             <TranscriptView
               segments={displaySegments}
               activeIndex={activeSegmentIndex}
@@ -419,6 +506,13 @@ export function TranscriptScreen() {
           </View>
         </View>
       ) : null}
+
+      <View
+        style={[styles.miniPlayerDock, { paddingBottom: insets.bottom }]}
+        pointerEvents="box-none"
+      >
+        <MiniPlayer placement="transcript" />
+      </View>
 
       <Modal
         visible={exportMenuOpen}
@@ -522,6 +616,13 @@ export function TranscriptScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  miniPlayerDock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+  },
   flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -553,6 +654,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
     paddingHorizontal: layout.spacing.md,
     paddingVertical: layout.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,

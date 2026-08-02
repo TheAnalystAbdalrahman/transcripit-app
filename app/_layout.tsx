@@ -9,6 +9,7 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 import { ThemeProvider } from '@src/theme/ThemeContext';
 import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
+import { AudioProvider } from '@src/context/AudioContext';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import '../global.css';
 
@@ -47,20 +48,22 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            animation: 'slide_from_right',
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="transcript"
-            options={{ title: 'TranscripIt', headerShown: false }}
-          />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <ThemedStatusBar />
+        <AudioProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: 'slide_from_right',
+            }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="transcript"
+              options={{ title: 'TranscripIt', headerShown: false }}
+            />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <ThemedStatusBar />
+        </AudioProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );
