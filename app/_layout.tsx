@@ -30,10 +30,11 @@ export default function RootLayout() {
   const loadSettings = useSettingsStore((state) => state.loadSettings);
   const loadHistory = useHistoryStore((state) => state.loadHistory);
 
+  // Both are stable Zustand selectors, so this still runs only on mount.
   useEffect(() => {
     loadSettings();
     loadHistory();
-  }, []);
+  }, [loadSettings, loadHistory]);
 
   useEffect(() => {
     if (fontsLoaded) {
