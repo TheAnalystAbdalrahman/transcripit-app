@@ -387,7 +387,12 @@ export function TranscriptScreen() {
               isTranslated={isTranslated}
               targetLanguage={targetLanguage}
               onTranslate={(code) =>
-                translate(transcript.segments, selectedLanguage, code)
+                translate(
+                  transcript.videoId,
+                  transcript.segments,
+                  selectedLanguage,
+                  code
+                )
               }
               onShowOriginal={showOriginal}
             />

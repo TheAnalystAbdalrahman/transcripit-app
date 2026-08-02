@@ -114,8 +114,9 @@ export async function fetchYouTubeTranscript(
 
   if (!videoId) throw new Error('Invalid YouTube URL');
 
-  const apiUrl = `${config.apiUrl}/transcript/${videoId}?language=${language}`;
-  console.log('[TranscripIt] Fetching from:', apiUrl);
+  // The API reads `lang`; sending `language` was silently ignored and always
+  // returned the video's default caption track.
+  const apiUrl = `${config.apiUrl}/transcript/${videoId}?lang=${encodeURIComponent(language)}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -127,7 +128,6 @@ export async function fetchYouTubeTranscript(
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          'ngrok-skip-browser-warning': 'true',
         },
         signal: controller.signal,
       }),

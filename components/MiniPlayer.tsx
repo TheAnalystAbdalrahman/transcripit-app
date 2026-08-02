@@ -41,10 +41,6 @@ export function MiniPlayer({
   placement?: MiniPlayerPlacement;
 } = {}) {
   const pathname = usePathname();
-  if (placement === 'tabBar' && pathname.includes('transcript')) {
-    return null;
-  }
-
   const { colors } = useTheme();
   const {
     currentVideoId,
@@ -75,6 +71,13 @@ export function MiniPlayer({
     },
     [barWidth, duration, seekTo]
   );
+
+  // Both early returns must stay below every hook call. The transcript screen
+  // renders its own MiniPlayer, so the tab-bar copy hides there — bailing out
+  // before the hooks above would change hook count between renders and throw.
+  if (placement === 'tabBar' && pathname.includes('transcript')) {
+    return null;
+  }
 
   if (Platform.OS === 'web') {
     return null;

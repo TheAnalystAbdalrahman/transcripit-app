@@ -49,6 +49,15 @@ function friendlyHttpError(status: number): string {
   return 'Could not load audio. Please try again.';
 }
 
+/** Pick the first non-empty stream URL from the key names the API may use. */
+function firstUrlLike(obj: Record<string, unknown>): string | null {
+  for (const key of ['url', 'audioUrl', 'streamUrl', 'src'] as const) {
+    const value = obj[key];
+    if (typeof value === 'string' && value.length > 0) return value;
+  }
+  return null;
+}
+
 async function fetchAudioStreamUrl(videoId: string): Promise<string> {
   const url = `${config.apiUrl}/audio/${encodeURIComponent(videoId)}`;
   const res = await fetch(url);
@@ -65,12 +74,14 @@ async function fetchAudioStreamUrl(videoId: string): Promise<string> {
 
   const ct = res.headers.get('content-type') ?? '';
   if (ct.includes('application/json')) {
-    const data = (await res.json()) as Record<string, unknown>;
-    const stream =
-      (typeof data.url === 'string' && data.url) ||
-      (typeof data.audioUrl === 'string' && data.audioUrl) ||
-      (typeof data.streamUrl === 'string' && data.streamUrl) ||
-      (typeof data.src === 'string' && data.src);
+    const body = (await res.json()) as Record<string, unknown>;
+    // The API wraps every payload as { success, data }, so the stream URL lives
+    // at data.url. Only checking the top level always missed it.
+    const inner =
+      body.data && typeof body.data === 'object'
+        ? (body.data as Record<string, unknown>)
+        : body;
+    const stream = firstUrlLike(inner) ?? firstUrlLike(body);
     if (stream) return stream;
     throw new Error('Could not load audio. Please try again.');
   }
@@ -255,7 +266,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const skipBack = useCallback(async () => {
     if (Platform.OS === 'web') return;
     try {
-      const pos = await TrackPlayer.getPosition();
+      const { position: pos } = await TrackPlayer.getProgress();
       await TrackPlayer.seekTo(Math.max(0, pos - SKIP_SEC));
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Could not skip back';
@@ -266,8 +277,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const skipForward = useCallback(async () => {
     if (Platform.OS === 'web') return;
     try {
-      const pos = await TrackPlayer.getPosition();
-      const dur = await TrackPlayer.getDuration();
+      const { position: pos, duration: dur } = await TrackPlayer.getProgress();
       const next = pos + SKIP_SEC;
       await TrackPlayer.seekTo(dur > 0 ? Math.min(next, dur) : next);
     } catch (e) {
