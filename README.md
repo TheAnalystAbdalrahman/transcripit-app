@@ -80,6 +80,23 @@ environment before building, or the resulting build will fail fast at launch.
 
 iOS builds additionally require an Apple Developer account.
 
+## Patched dependencies
+
+`patches/react-native-track-player+4.1.2.patch`, applied automatically by
+`patch-package` via the `postinstall` script (so it also runs on EAS).
+
+track-player 4.1.2 calls `Arguments.fromBundle(track.originalItem)` in two places
+in `MusicModule.kt`. `originalItem` is `Bundle?` while `fromBundle` takes a
+non-null `Bundle`, so Kotlin rejects it and the Android build fails at
+`:react-native-track-player:compileReleaseKotlin`. The patch makes both call
+sites null-safe, resolving `null` for a track with no original item — which is
+what the surrounding branches already do for a missing track.
+
+Note this is **not** a New Architecture problem, despite the
+`Unsupported on New Architecture` warning that `expo-doctor` reports for this
+package. The same two errors occur with the old architecture; it is purely a
+Kotlin nullability mismatch against React Native 0.81's `Arguments` signature.
+
 ## React Native architecture: pinned to the old one
 
 `app.json` sets `newArchEnabled: false`, and several dependencies are
