@@ -1,5 +1,7 @@
 import { Pressable, View, Text, StyleSheet } from 'react-native';
-import { FlashList, FlashListRef } from '@shopify/flash-list';
+// FlashList v1 exports no separate ref type — the component class is the ref
+// type. v1 is required here because v2 is New-Architecture-only.
+import { FlashList } from '@shopify/flash-list';
 import * as Haptics from 'expo-haptics';
 import type { TranscriptSegment } from '@/types';
 import type { ThemeColors } from '@src/theme/tokens';
@@ -18,7 +20,7 @@ interface Props {
   activeIndex: number;
   onSegmentPress: (start: number) => void;
   durationLabel: string;
-  listRef: React.RefObject<FlashListRef<TranscriptSegment> | null>;
+  listRef: React.RefObject<FlashList<TranscriptSegment> | null>;
   searchQuery: string;
   filteredSegments: TranscriptSegment[];
 }
@@ -39,6 +41,9 @@ export function TranscriptView({
       ref={listRef}
       style={{ flex: 1 }}
       data={filteredSegments}
+      // Required by v1 (v2 measures automatically). Approximates a timestamp
+      // chip plus one to two lines of caption text.
+      estimatedItemSize={72}
       drawDistance={500}
       extraData={{ activeIndex, searchQuery, isDark }}
       keyExtractor={(item, index) => `${item.start}-${index}`}

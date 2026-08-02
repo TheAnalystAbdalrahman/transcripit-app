@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { FlashListRef } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
 import {
@@ -134,7 +134,7 @@ export function TranscriptScreen() {
     }
   );
 
-  const flashListRef = useRef<FlashListRef<TranscriptSegmentType>>(null);
+  const flashListRef = useRef<FlashList<TranscriptSegmentType>>(null);
 
   useEffect(() => {
     resetTranslation();

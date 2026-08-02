@@ -1,4 +1,4 @@
-import { View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import YoutubePlayer from 'react-native-youtube-iframe';
 import { useState, useCallback } from 'react';
 import { useTheme } from '@src/theme/ThemeContext';
@@ -27,9 +27,9 @@ export function VideoPlayer({
   );
 
   return (
-    <View className="w-full aspect-video bg-black">
+    <View style={styles.wrap}>
       {!isReady && (
-        <View className="absolute inset-0 items-center justify-center">
+        <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
       )}
@@ -47,3 +47,19 @@ export function VideoPlayer({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    backgroundColor: '#000000',
+  },
+  // Sits above the iframe until the player reports playing/paused. Kept absolute
+  // so it does not affect the wrapper's aspect-ratio layout.
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+});

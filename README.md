@@ -80,6 +80,44 @@ environment before building, or the resulting build will fail fast at launch.
 
 iOS builds additionally require an Apple Developer account.
 
+## React Native architecture: pinned to the old one
+
+`app.json` sets `newArchEnabled: false`, and several dependencies are
+deliberately held below the versions Expo SDK 54 would otherwise install. **Do
+not "upgrade" these without reading this section** — they are a single coupled
+set, not independent drift.
+
+The root cause is `react-native-track-player@4.1.2`, which powers background
+audio. Stable track-player does not support the New Architecture (only
+`5.0.0-alpha0` does), and under it the Android build fails compiling
+`MusicModule.kt`. Disabling the New Architecture fixes that, but three other
+packages are New-Architecture-only, so each had to come down with it:
+
+| Package | Pinned to | SDK 54 default | Why |
+|---|---|---|---|
+| `react-native-reanimated` | `~3.19.5` | `~4.1.1` | 4.x is New-Architecture-only. All 13 APIs this app uses exist in 3.x, so no code changed. |
+| `@shopify/flash-list` | `^1.8.3` | `2.0.2` | v2 "will not run on old architecture". v1 needs `estimatedItemSize` and has no `FlashListRef` type. |
+| `react-native-worklets` | removed | `0.5.1` | Reanimated 4 only; 3.x bundles its own. |
+| `nativewind` / `tailwindcss` | removed | — | `react-native-css-interop` unconditionally injects `react-native-worklets/plugin`, so it hard-requires Reanimated 4. |
+
+NativeWind was already a half-finished migration — only three files still used
+`className`, and `tailwind.config.js` did not even scan `src/`. Those three were
+converted to `StyleSheet` with theme tokens, so `src/theme/tokens.ts` is now the
+single styling source of truth.
+
+`babel.config.js` therefore uses `react-native-reanimated/plugin`, not
+`react-native-worklets/plugin`. `babel-preset-expo` is an explicit devDependency
+because the config names it directly and npm does not always hoist it.
+
+`package.json` records the intentional pins so `expo-doctor` stays green and
+useful: `expo.install.exclude` for the two downgrades, and
+`expo.doctor.reactNativeDirectoryCheck.exclude` for track-player's
+New-Architecture warning, which is moot here.
+
+**To adopt the New Architecture later**, replace `react-native-track-player`
+first (with `expo-audio`, or track-player 5.x once stable), then reverse the
+table above.
+
 ## Project layout
 
 The directory convention is inconsistent for historical reasons and worth knowing

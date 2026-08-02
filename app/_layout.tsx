@@ -11,7 +11,6 @@ import { ThemeProvider } from '@src/theme/ThemeContext';
 import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
 import { AudioProvider } from '@src/context/AudioContext';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
-import '../global.css';
 
 SplashScreen.preventAutoHideAsync();
 

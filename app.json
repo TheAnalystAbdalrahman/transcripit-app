@@ -12,7 +12,7 @@
     },
     "scheme": "transcripit",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.transcripit.app",
@@ -27,7 +27,6 @@
     },
     "android": {
       "package": "com.transcripit.app",
-      "usesCleartextTraffic": true,
       "permissions": [
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
@@ -46,7 +45,15 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
@@ -56,6 +63,12 @@
         "projectId": "bc93b455-126f-427d-92da-8712dce6a406"
       }
     },
-    "owner": "abdalrahmans-team"
+    "owner": "abdalrahmans-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/bc93b455-126f-427d-92da-8712dce6a406"
+    }
   }
 }
