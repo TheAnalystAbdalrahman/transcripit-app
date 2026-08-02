@@ -1,10 +1,36 @@
+/**
+ * Android emulator loopback to the host machine. Works out of the box for an
+ * emulator; a physical device needs your machine's LAN address, which is what
+ * EXPO_PUBLIC_API_URL is for. See .env.example.
+ */
+const DEFAULT_DEV_API_URL = 'http://10.0.2.2:3000/api/v1';
+
+/**
+ * EXPO_PUBLIC_* variables are inlined into the bundle at build time, so this
+ * resolves once at module load.
+ *
+ * A release build with no API URL configured cannot work, so it fails loudly
+ * here rather than issuing every request against an unreachable placeholder
+ * host — the previous behaviour, which made release builds silently dead.
+ */
+function resolveApiUrl(): string {
+  const fromEnv = process.env.EXPO_PUBLIC_API_URL?.trim();
+  if (fromEnv) return fromEnv.replace(/\/+$/, '');
+
+  if (__DEV__) return DEFAULT_DEV_API_URL;
+
+  throw new Error(
+    'EXPO_PUBLIC_API_URL is not set. Set it in the EAS build profile (or .env ' +
+      'for local builds) to the deployed API base URL, e.g. ' +
+      'https://api.example.com/api/v1'
+  );
+}
+
+const apiUrl = resolveApiUrl();
+
 export const config = {
-  apiUrl: __DEV__
-    ? 'http://192.168.7.200:3000/api/v1'
-    : 'https://your-production-api.com/api/v1',
-  translateUrl: __DEV__
-    ? 'http://192.168.7.200:3000/api/v1/translate'
-    : 'https://your-production-api.com/api/v1/translate',
+  apiUrl,
+  translateUrl: `${apiUrl}/translate`,
   maxHistoryItems: 10,
   searchDebounceMs: 300,
   cacheExpirationMs: 24 * 60 * 60 * 1000,
