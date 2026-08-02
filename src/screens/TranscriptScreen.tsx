@@ -77,6 +77,7 @@ export function TranscriptScreen() {
     loading,
     error,
     fetchTranscript,
+    fetchLanguages,
     clearError,
   } = useTranscript();
 
@@ -146,6 +147,13 @@ export function TranscriptScreen() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- language changes use handleLanguageChange
   }, [url, fetchTranscript]);
+
+  // Populate the language picker with the tracks this video actually has, once
+  // the transcript has resolved a video id. Runs per video, not per language.
+  useEffect(() => {
+    if (!transcript?.videoId) return;
+    void fetchLanguages(transcript.videoId);
+  }, [transcript?.videoId, fetchLanguages]);
 
   useEffect(() => {
     if (transcript) {

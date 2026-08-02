@@ -1,4 +1,4 @@
-import type { TranscriptSegment, VideoTranscript } from '@/types';
+import type { Language, TranscriptSegment, VideoTranscript } from '@/types';
 import { config } from '@/constants/config';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
@@ -186,6 +186,50 @@ export async function fetchYouTubeTranscript(
       throw new Error('Request timed out. Check your connection.');
     }
     throw err;
+  }
+}
+
+/**
+ * Caption tracks actually available for a video.
+ *
+ * The app previously shipped a hardcoded five-language list, so it offered
+ * languages a given video has no captions for and hid ones it does. This asks
+ * the API, which reads the real track list off the watch page.
+ *
+ * Returns an empty array rather than throwing: the language picker is an
+ * enhancement, and failing to populate it must not break transcript viewing.
+ */
+export async function fetchAvailableLanguages(videoId: string): Promise<Language[]> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(`${config.apiUrl}/languages/${encodeURIComponent(videoId)}`, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+
+    const body = (await res.json()) as {
+      success?: boolean;
+      data?: { languages?: { code?: unknown; name?: unknown }[] };
+    };
+    if (!body.success || !Array.isArray(body.data?.languages)) return [];
+
+    const seen = new Set<string>();
+    const languages: Language[] = [];
+    for (const entry of body.data.languages) {
+      if (typeof entry?.code !== 'string' || typeof entry?.name !== 'string') continue;
+      // YouTube lists auto-generated tracks under the same code as the manual
+      // one; keep the first (manual) and drop the duplicate.
+      if (seen.has(entry.code)) continue;
+      seen.add(entry.code);
+      languages.push({ code: entry.code, name: entry.name });
+    }
+    return languages;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 

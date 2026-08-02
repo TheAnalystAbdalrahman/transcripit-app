@@ -164,9 +164,11 @@ export function LanguageSelector({
               }}
             />
 
+            {/* These are the tracks this video actually has, fetched per video.
+                The old note promised a fallback to English, which was really
+                describing the bug where the selected language was ignored. */}
             <Text style={[styles.note, { color: colors.textMuted, fontFamily: layout.font.body }]}>
-              Only languages with available captions will load. Others will fall back to
-              English.
+              Caption tracks available for this video.
             </Text>
           </TouchableOpacity>
         </TouchableOpacity>
