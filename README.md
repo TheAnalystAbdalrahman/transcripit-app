@@ -111,7 +111,8 @@ transcript and back refetches it.
 ## Known gaps
 
 - No authentication or accounts; history is device-local and unencrypted.
-- No offline support and no network-state detection.
+- Connectivity is detected and surfaced, but there is no offline *support*:
+  transcripts are not cached, so nothing is readable without a network.
 - No transcript editing — the view is read-only.
 - No share-extension or intent filter, so a link cannot be shared into the app
   from YouTube.

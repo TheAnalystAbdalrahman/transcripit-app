@@ -21,8 +21,10 @@ import { layout } from '@src/theme';
 import { useTheme } from '@src/theme/ThemeContext';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { Input } from '@src/components/ui/Input';
-import { Button, BtnState } from '@src/components/ui/Button';
+import { Button } from '@src/components/ui/Button';
 import { EmptyState } from '@src/components/ui/EmptyState';
+import { OfflineBanner } from '@src/components/ui/OfflineBanner';
+import { useNetworkStatus } from '@src/hooks/useNetworkStatus';
 import { VideoCard } from '@src/components/ui/VideoCard';
 import { Card } from '@src/components/ui/Card';
 import { useClipboard } from '@src/hooks/useClipboard';
@@ -40,10 +42,10 @@ export function HomeScreen() {
   const animatedBg = useAnimatedScreenBackground();
   const { paste } = useClipboard();
   const { history, isLoaded, loadHistory, removeFromHistory } = useHistory();
+  const { isOffline } = useNetworkStatus();
 
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
-  const [btnState, setBtnState] = useState<BtnState>('idle');
   const shakeX = useSharedValue(0);
 
   useEffect(() => {
@@ -84,16 +86,19 @@ export function HomeScreen() {
       runShake();
       return;
     }
+    if (isOffline) {
+      setError('No connection. Connect to the internet and try again.');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      runShake();
+      return;
+    }
     setError('');
-    setBtnState('loading');
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    setTimeout(() => {
-      setBtnState('success');
-      setTimeout(() => {
-        setBtnState('idle');
-        router.push({ pathname: '/transcript', params: { url } });
-      }, 220);
-    }, 350);
+    // Navigate straight away. This used to run a 350ms spinner then a 220ms
+    // success tick before moving on, neither backed by a network call — so a
+    // video with no captions showed a success checkmark and only then failed on
+    // the next screen. The transcript screen owns the real loading state.
+    router.push({ pathname: '/transcript', params: { url } });
   };
 
   return (
@@ -124,6 +129,8 @@ export function HomeScreen() {
           />
         </Animated.View>
 
+        <OfflineBanner />
+
         <Animated.View entering={FadeInUp.delay(240).springify()} style={styles.inputBlock}>
           <Animated.View style={shakeStyle}>
             <Input
@@ -144,11 +151,7 @@ export function HomeScreen() {
         </Animated.View>
 
         <Animated.View entering={FadeInUp.delay(320).springify()} style={styles.cta}>
-          <Button
-            label="Get Transcript"
-            state={btnState}
-            onPress={handleGetTranscript}
-          />
+          <Button label="Get Transcript" state="idle" onPress={handleGetTranscript} />
         </Animated.View>
 
         <Text style={[styles.section, { color: colors.textMuted }]}>Recent</Text>

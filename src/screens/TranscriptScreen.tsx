@@ -45,6 +45,7 @@ import { TranslateButton } from '@/components/TranslateButton';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
+import { OfflineBanner } from '@src/components/ui/OfflineBanner';
 import { MiniPlayer } from '@/components/MiniPlayer';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
@@ -412,6 +413,9 @@ export function TranscriptScreen() {
               />
             )}
           </View>
+          <View style={styles.offlineSlot}>
+            <OfflineBanner />
+          </View>
           {audioError ? (
             <View
               style={[
@@ -680,6 +684,11 @@ const styles = StyleSheet.create({
     padding: layout.spacing.sm,
   },
   actionLabel: { fontSize: 14, fontFamily: layout.font.body },
+  // Horizontal inset only; OfflineBanner carries its own bottom margin and
+  // renders nothing when online, so this collapses to zero height.
+  offlineSlot: {
+    paddingHorizontal: layout.spacing.md,
+  },
   translationErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
