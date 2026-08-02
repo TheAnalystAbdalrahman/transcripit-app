@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, SpaceGrotesk_700Bold, SpaceGrotesk_600SemiBold } from '@expo-google-fonts/space-grotesk';
@@ -10,6 +10,7 @@ import { useHistoryStore } from '@/stores/useHistoryStore';
 import { ThemeProvider } from '@src/theme/ThemeContext';
 import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
 import { AudioProvider } from '@src/context/AudioContext';
+import { loadApiBaseOverride } from '@src/services/apiBase';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 
 SplashScreen.preventAutoHideAsync();
@@ -28,6 +29,7 @@ export default function RootLayout() {
 
   const loadSettings = useSettingsStore((state) => state.loadSettings);
   const loadHistory = useHistoryStore((state) => state.loadHistory);
+  const [apiBaseLoaded, setApiBaseLoaded] = useState(false);
 
   // Both are stable Zustand selectors, so this still runs only on mount.
   useEffect(() => {
@@ -35,13 +37,21 @@ export default function RootLayout() {
     loadHistory();
   }, [loadSettings, loadHistory]);
 
+  // Must finish before the first render, or a request could fire against the
+  // bundled URL while a saved override is still loading.
   useEffect(() => {
-    if (fontsLoaded) {
+    void loadApiBaseOverride().finally(() => setApiBaseLoaded(true));
+  }, []);
+
+  const ready = fontsLoaded && apiBaseLoaded;
+
+  useEffect(() => {
+    if (ready) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded]);
+  }, [ready]);
 
-  if (!fontsLoaded) {
+  if (!ready) {
     return null;
   }
 

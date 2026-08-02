@@ -12,7 +12,7 @@ import TrackPlayer, {
   State,
   useTrackPlayerEvents,
 } from 'react-native-track-player';
-import { config } from '@/constants/config';
+import { getApiBaseUrl } from '@src/services/apiBase';
 import { setupPlayer } from '@src/services/audioPlayer';
 
 export type AudioState = {
@@ -59,7 +59,7 @@ function firstUrlLike(obj: Record<string, unknown>): string | null {
 }
 
 async function fetchAudioStreamUrl(videoId: string): Promise<string> {
-  const url = `${config.apiUrl}/audio/${encodeURIComponent(videoId)}`;
+  const url = `${getApiBaseUrl()}/audio/${encodeURIComponent(videoId)}`;
   const res = await fetch(url);
 
   if (res.status === 403) {

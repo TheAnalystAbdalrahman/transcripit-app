@@ -32,6 +32,7 @@ import { useTheme } from '@src/theme/ThemeContext';
 import type { ThemePreference } from '@src/theme/tokens';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { Card } from '@src/components/ui/Card';
+import { ApiServerCard } from '@src/components/ui/ApiServerCard';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 
@@ -224,6 +225,9 @@ export function SettingsScreen() {
             </Text>
           </TouchableOpacity>
         </Card>
+
+        <Text style={[styles.section, { color: colors.textMuted }]}>Developer</Text>
+        <ApiServerCard />
 
         <Text style={[styles.section, { color: colors.textMuted }]}>About</Text>
         <Card style={styles.card}>

@@ -1,5 +1,5 @@
 import type { Language, TranscriptSegment, VideoTranscript } from '@/types';
-import { config } from '@/constants/config';
+import { getApiBaseUrl } from '@src/services/apiBase';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -116,7 +116,7 @@ export async function fetchYouTubeTranscript(
 
   // The API reads `lang`; sending `language` was silently ignored and always
   // returned the video's default caption track.
-  const apiUrl = `${config.apiUrl}/transcript/${videoId}?lang=${encodeURIComponent(language)}`;
+  const apiUrl = `${getApiBaseUrl()}/transcript/${videoId}?lang=${encodeURIComponent(language)}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -203,7 +203,7 @@ export async function fetchAvailableLanguages(videoId: string): Promise<Language
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(`${config.apiUrl}/languages/${encodeURIComponent(videoId)}`, {
+    const res = await fetch(`${getApiBaseUrl()}/languages/${encodeURIComponent(videoId)}`, {
       headers: { Accept: 'application/json' },
       signal: controller.signal,
     });
