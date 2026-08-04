@@ -12,7 +12,7 @@ import { Languages, Undo2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@src/theme/ThemeContext';
 import { layout } from '@src/theme';
-import { TRANSLATION_LANGUAGES } from '@/constants/config';
+import { useTranslateLanguages } from '@src/hooks/useTranslateLanguages';
 import type { TranscriptSegment } from '@/types';
 
 const ICON = 22;
@@ -41,17 +41,17 @@ export function TranslateButton({
   const { colors } = useTheme();
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  const availableLanguages = useMemo(
-    () => TRANSLATION_LANGUAGES.filter((l) => l.code !== sourceLang),
-    [sourceLang]
-  );
+  // Sourced from the API, which reports what the deployed translation instance
+  // has actually loaded, rather than a bundled list that can offer languages the
+  // service will reject. Already excludes sourceLang.
+  const availableLanguages = useTranslateLanguages(sourceLang).languages;
 
   const quickPicks = useMemo(
     () =>
-      QUICK_PICK_CODES.filter((code) => code !== sourceLang).map((code) =>
-        TRANSLATION_LANGUAGES.find((l) => l.code === code)
+      QUICK_PICK_CODES.map((code) =>
+        availableLanguages.find((l) => l.code === code)
       ).filter(Boolean) as { readonly code: string; readonly name: string }[],
-    [sourceLang]
+    [availableLanguages]
   );
 
   const handleOpenSheet = () => {
