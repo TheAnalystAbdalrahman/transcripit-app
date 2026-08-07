@@ -33,6 +33,7 @@ import type { ThemePreference } from '@src/theme/tokens';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { Card } from '@src/components/ui/Card';
 import { ApiServerCard } from '@src/components/ui/ApiServerCard';
+import { AccountCard } from '@src/components/ui/AccountCard';
 import { devToolsEnabled } from '@src/config/devTools';
 import { TRANSLATION_LANGUAGES } from '@/constants/config';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -181,8 +182,11 @@ export function SettingsScreen() {
           Settings
         </Text>
 
+        <Text style={[styles.sectionFirst, { color: colors.textMuted }]}>Account</Text>
+        <AccountCard />
+
         <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.sectionFirst, { color: colors.textMuted }]}>
+          <Text style={[styles.section, { color: colors.textMuted }]}>
             Appearance
           </Text>
           <AppearanceAnimatedIcon />

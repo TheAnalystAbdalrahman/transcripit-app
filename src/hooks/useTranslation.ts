@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { getTranslateUrl } from '@src/services/apiBase';
+import { apiFetch, getTranslateUrl } from '@src/services/apiBase';
 import type { TranscriptSegment } from '@/types';
 
 const TRANSLATE_TIMEOUT_MS = 120_000;
@@ -87,7 +87,7 @@ export function useTranslation(): UseTranslationReturn {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
       try {
-        const res = await fetch(getTranslateUrl(), {
+        const res = await apiFetch(getTranslateUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
