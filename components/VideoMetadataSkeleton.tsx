@@ -1,10 +1,11 @@
-import { View, Animated } from 'react-native';
+import { View, Animated, StyleSheet } from 'react-native';
 import { useTheme } from '@src/theme/ThemeContext';
+import { layout } from '@src/theme';
 import { useEffect, useRef } from 'react';
 
 /** Shimmer placeholders for video thumbnail area and title while metadata loads. */
 export function VideoMetadataSkeleton() {
-  const { isDark } = useTheme();
+  const { colors } = useTheme();
   const opacity = useRef(new Animated.Value(0.35)).current;
 
   useEffect(() => {
@@ -27,25 +28,38 @@ export function VideoMetadataSkeleton() {
   }, [opacity]);
 
   return (
-    <View className="px-4 pb-3">
-      <Animated.View
-        style={{ opacity }}
-        className={`w-full aspect-video rounded-xl ${
-          isDark ? 'bg-surface-highlight' : 'bg-gray-200'
-        }`}
-      />
-      <View className="mt-4">
+    <View style={styles.wrap}>
+      <Animated.View style={[styles.thumb, { opacity, backgroundColor: colors.border }]} />
+      <View style={styles.titleBlock}>
         <Animated.View
-          style={{ opacity }}
-          className={`h-5 rounded-lg mb-2 ${
-            isDark ? 'bg-surface-highlight' : 'bg-gray-200'
-          }`}
+          style={[styles.line, styles.lineGap, { opacity, backgroundColor: colors.border }]}
         />
         <Animated.View
-          style={{ opacity, width: '92%' }}
-          className={`h-5 rounded-lg ${isDark ? 'bg-surface-highlight' : 'bg-gray-200'}`}
+          style={[styles.line, { opacity, backgroundColor: colors.border, width: '92%' }]}
         />
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrap: {
+    paddingHorizontal: layout.spacing.md,
+    paddingBottom: layout.spacing.md - 4,
+  },
+  thumb: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: layout.radius.md,
+  },
+  titleBlock: {
+    marginTop: layout.spacing.md,
+  },
+  line: {
+    height: 20,
+    borderRadius: layout.radius.sm,
+  },
+  lineGap: {
+    marginBottom: layout.spacing.sm,
+  },
+});

@@ -83,6 +83,12 @@ export const tokens = {
 
 export type ThemeMode = 'dark' | 'light';
 
+/**
+ * What the user picked. Distinct from ThemeMode, which is the resolved value
+ * actually used to look up colours — 'system' resolves to one or the other.
+ */
+export type ThemePreference = ThemeMode | 'system';
+
 export type ThemeColors = (typeof tokens)['dark']['colors'];
 export type ThemeShadowStrings =
   | (typeof tokens)['dark']['shadows']

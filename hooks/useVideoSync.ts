@@ -18,6 +18,10 @@ export function useVideoSync(
   const playerRef = useRef<any>(null);
   const lastVideoIdRef = useRef<string | undefined>(undefined);
 
+  // Previously this could be driven by an external clock (background audio).
+  // With that feature removed the video player is the only time source.
+  const effectiveTime = currentTime;
+
   useEffect(() => {
     if (videoId !== undefined && videoId !== lastVideoIdRef.current) {
       lastVideoIdRef.current = videoId;
@@ -38,11 +42,11 @@ export function useVideoSync(
         ? nextSegment.start
         : segment.start + segment.duration;
 
-      return currentTime >= segment.start && currentTime < segmentEnd;
+      return effectiveTime >= segment.start && effectiveTime < segmentEnd;
     });
 
     setActiveSegmentIndex(index);
-  }, [currentTime, segments]);
+  }, [effectiveTime, segments]);
 
   const handleSegmentPress = useCallback((startTime: number) => {
     if (playerRef.current) {
@@ -52,7 +56,7 @@ export function useVideoSync(
   }, []);
 
   return {
-    currentTime,
+    currentTime: effectiveTime,
     activeSegmentIndex,
     setCurrentTime,
     handleSegmentPress,

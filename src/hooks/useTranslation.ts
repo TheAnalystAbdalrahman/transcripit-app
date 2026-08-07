@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { config } from '@/constants/config';
+import { getTranslateUrl } from '@src/services/apiBase';
 import type { TranscriptSegment } from '@/types';
 
 const TRANSLATE_TIMEOUT_MS = 120_000;
@@ -40,6 +40,7 @@ interface UseTranslationReturn {
   translationError: string | null;
   targetLanguage: string | null;
   translate: (
+    videoId: string,
     segments: TranscriptSegment[],
     sourceLang: string,
     targetLang: string
@@ -71,7 +72,12 @@ export function useTranslation(): UseTranslationReturn {
   }, []);
 
   const translate = useCallback(
-    async (segments: TranscriptSegment[], sourceLang: string, targetLang: string) => {
+    async (
+      videoId: string,
+      segments: TranscriptSegment[],
+      sourceLang: string,
+      targetLang: string
+    ) => {
       if (targetLang === sourceLang) {
         setTranslationError('Choose a different language than the transcript language.');
         return;
@@ -81,14 +87,18 @@ export function useTranslation(): UseTranslationReturn {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
       try {
-        const res = await fetch(config.translateUrl, {
+        const res = await fetch(getTranslateUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
+          // Field names must stay camelCase and videoId must be present:
+          // the API validates videoId/sourceLang/targetLang and rejects the
+          // whole request with a 400 otherwise.
           body: JSON.stringify({
+            videoId,
             segments,
-            source_lang: sourceLang,
-            target_lang: targetLang,
+            sourceLang,
+            targetLang,
           }),
         });
         clearTimeout(timeoutId);

@@ -42,6 +42,7 @@ import { TranslateButton } from '@/components/TranslateButton';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
+import { OfflineBanner } from '@src/components/ui/OfflineBanner';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
 import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
@@ -73,6 +74,7 @@ export function TranscriptScreen() {
     loading,
     error,
     fetchTranscript,
+    fetchLanguages,
     clearError,
   } = useTranscript();
 
@@ -124,6 +126,13 @@ export function TranscriptScreen() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- language changes use handleLanguageChange
   }, [url, fetchTranscript]);
+
+  // Populate the language picker with the tracks this video actually has, once
+  // the transcript has resolved a video id. Runs per video, not per language.
+  useEffect(() => {
+    if (!transcript?.videoId) return;
+    void fetchLanguages(transcript.videoId);
+  }, [transcript?.videoId, fetchLanguages]);
 
   useEffect(() => {
     if (transcript) {
@@ -328,7 +337,12 @@ export function TranscriptScreen() {
               isTranslated={isTranslated}
               targetLanguage={targetLanguage}
               onTranslate={(code) =>
-                translate(transcript.segments, selectedLanguage, code)
+                translate(
+                  transcript.videoId,
+                  transcript.segments,
+                  selectedLanguage,
+                  code
+                )
               }
               onShowOriginal={showOriginal}
             />
@@ -339,6 +353,9 @@ export function TranscriptScreen() {
                 onSelectLanguage={handleLanguageChange}
               />
             )}
+          </View>
+          <View style={styles.offlineSlot}>
+            <OfflineBanner />
           </View>
           {translationError ? (
             <View
@@ -419,6 +436,12 @@ export function TranscriptScreen() {
           </View>
         </View>
       ) : null}
+
+      <View
+        style={[styles.miniPlayerDock, { paddingBottom: insets.bottom }]}
+        pointerEvents="box-none"
+      >
+      </View>
 
       <Modal
         visible={exportMenuOpen}
@@ -522,6 +545,13 @@ export function TranscriptScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  miniPlayerDock: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 20,
+  },
   flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -553,6 +583,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 4,
     paddingHorizontal: layout.spacing.md,
     paddingVertical: layout.spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -564,6 +596,11 @@ const styles = StyleSheet.create({
     padding: layout.spacing.sm,
   },
   actionLabel: { fontSize: 14, fontFamily: layout.font.body },
+  // Horizontal inset only; OfflineBanner carries its own bottom margin and
+  // renders nothing when online, so this collapses to zero height.
+  offlineSlot: {
+    paddingHorizontal: layout.spacing.md,
+  },
   translationErrorBanner: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -28,13 +28,26 @@ function sanitizeFilename(title: string): string {
     .slice(0, 50);
 }
 
-// Convert milliseconds to HH:MM:SS,mmm (SRT format)
-function msToSrtTime(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const milliseconds = ms % 1000;
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+/**
+ * Segment `start` / `duration` are in SECONDS by the time they reach here —
+ * normalizeSegmentsFromApi in ./youtube.ts converts the API's milliseconds
+ * once, and the player, useVideoSync, and on-screen timestamps all use seconds.
+ * These helpers previously divided by 1000 again, collapsing every exported
+ * timestamp to 0:00 and making SRT files unusable.
+ */
+
+/** Convert seconds to HH:MM:SS,mmm (SRT format). */
+function secondsToSrtTime(totalSeconds: number): string {
+  const clamped = Math.max(0, totalSeconds);
+  const whole = Math.floor(clamped);
+  const milliseconds = Math.round((clamped - whole) * 1000);
+  // Rounding .9996s upward would otherwise emit ",1000".
+  const carry = milliseconds === 1000 ? 1 : 0;
+  const ms = carry ? 0 : milliseconds;
+  const secs = whole + carry;
+  const hours = Math.floor(secs / 3600);
+  const minutes = Math.floor((secs % 3600) / 60);
+  const seconds = secs % 60;
   return (
     [
       hours.toString().padStart(2, '0'),
@@ -42,16 +55,16 @@ function msToSrtTime(ms: number): string {
       seconds.toString().padStart(2, '0'),
     ].join(':') +
     ',' +
-    milliseconds.toString().padStart(3, '0')
+    ms.toString().padStart(3, '0')
   );
 }
 
-// Convert milliseconds to MM:SS or HH:MM:SS (readable format)
-function msToReadableTime(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
+/** Convert seconds to MM:SS or HH:MM:SS (readable format). */
+function secondsToReadableTime(totalSeconds: number): string {
+  const secs = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(secs / 3600);
+  const minutes = Math.floor((secs % 3600) / 60);
+  const seconds = secs % 60;
   if (hours > 0) {
     return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }
@@ -73,7 +86,7 @@ export async function exportAsTxt(transcript: VideoTranscript): Promise<void> {
     '─'.repeat(50),
     '',
     ...transcript.segments.map(
-      (s) => `[${msToReadableTime(s.start)}] ${s.text}`
+      (s) => `[${secondsToReadableTime(s.start)}] ${s.text}`
     ),
   ];
 
@@ -108,8 +121,8 @@ export async function exportAsSrt(transcript: VideoTranscript): Promise<void> {
 
   const lines: string[] = [];
   transcript.segments.forEach((seg, index) => {
-    const startTime = msToSrtTime(seg.start);
-    const endTime = msToSrtTime(seg.start + seg.duration);
+    const startTime = secondsToSrtTime(seg.start);
+    const endTime = secondsToSrtTime(seg.start + seg.duration);
     lines.push(`${index + 1}`);
     lines.push(`${startTime} --> ${endTime}`);
     lines.push(seg.text);
@@ -152,7 +165,7 @@ export async function exportAsPdf(transcript: VideoTranscript): Promise<void> {
   const rows = transcript.segments
     .map((seg, index) => {
       const bg = index % 2 === 0 ? '#1E293B' : '#162032';
-      const time = msToReadableTime(seg.start);
+      const time = secondsToReadableTime(seg.start);
       const isRtl = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(seg.text);
       const textSafe = escapeHtml(seg.text);
       return `
