@@ -33,19 +33,19 @@ import type { ThemePreference } from '@src/theme/tokens';
 import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { Card } from '@src/components/ui/Card';
 import { ApiServerCard } from '@src/components/ui/ApiServerCard';
+import { devToolsEnabled } from '@src/config/devTools';
+import { TRANSLATION_LANGUAGES } from '@/constants/config';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 
 const ICON = 22;
 const STROKE = 1.8;
 
-const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'es', name: 'Spanish' },
-  { code: 'fr', name: 'French' },
-  { code: 'de', name: 'German' },
-  { code: 'ar', name: 'Arabic' },
-];
+// A globally-chosen caption language can only ever be a preference: captions
+// exist per video. fetchYouTubeTranscript falls back to the video's own default
+// track when the preferred one is absent, so picking a rare language no longer
+// makes most videos fail to load.
+const languages = TRANSLATION_LANGUAGES;
 
 function AppearanceAnimatedIcon() {
   const { colors, isDark } = useTheme();
@@ -196,7 +196,7 @@ export function SettingsScreen() {
           </View>
         </Card>
 
-        <Text style={[styles.section, { color: colors.textMuted }]}>Language</Text>
+        <Text style={[styles.section, { color: colors.textMuted }]}>Captions</Text>
         <Card style={styles.card}>
           <Animated.View entering={FadeInRight.delay(80)}>
             <TouchableOpacity
@@ -206,7 +206,7 @@ export function SettingsScreen() {
             >
               <Globe size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
               <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>
-                Language
+                Preferred captions
               </Text>
               <Text style={[styles.rowValue, { color: colors.textSecondary }]}>
                 {selectedLangName}
@@ -226,8 +226,12 @@ export function SettingsScreen() {
           </TouchableOpacity>
         </Card>
 
-        <Text style={[styles.section, { color: colors.textMuted }]}>Developer</Text>
-        <ApiServerCard />
+        {devToolsEnabled ? (
+          <>
+            <Text style={[styles.section, { color: colors.textMuted }]}>Developer</Text>
+            <ApiServerCard />
+          </>
+        ) : null}
 
         <Text style={[styles.section, { color: colors.textMuted }]}>About</Text>
         <Card style={styles.card}>
@@ -265,7 +269,7 @@ export function SettingsScreen() {
         >
           <View style={[styles.modalBox, { backgroundColor: colors.surfaceElevated }]}>
             <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
-              Language
+              Preferred captions
             </Text>
             {languages.map((lang) => (
               <TouchableOpacity
