@@ -104,6 +104,14 @@ async function fetchVideoMeta(videoId: string): Promise<{
   }
 }
 
+/**
+ * Fetch a transcript, treating `language` as a PREFERENCE rather than a demand.
+ *
+ * Captions exist per video, so a globally-configured language is frequently
+ * absent — asking for `ar` on a video that has none used to fail outright and
+ * leave the user with nothing. When the preferred track is unavailable this
+ * retries once without a language, which returns the video's own default track.
+ */
 export async function fetchYouTubeTranscript(
   urlOrId: string,
   language = 'en'
@@ -114,9 +122,36 @@ export async function fetchYouTubeTranscript(
 
   if (!videoId) throw new Error('Invalid YouTube URL');
 
+  try {
+    return await fetchTranscriptOnce(videoId, language);
+  } catch (err) {
+    if (language && isLanguageUnavailable(err)) {
+      // Fall back to whatever track the video actually has.
+      return await fetchTranscriptOnce(videoId, undefined);
+    }
+    throw err;
+  }
+}
+
+/** True when the failure is specifically "this video has no captions in that language". */
+function isLanguageUnavailable(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  return (
+    /TRANSCRIPT_NOT_AVAILABLE/i.test(err.message) ||
+    /no captions available/i.test(err.message) ||
+    /language code may be wrong/i.test(err.message) ||
+    /Server error 404/i.test(err.message)
+  );
+}
+
+async function fetchTranscriptOnce(
+  videoId: string,
+  language: string | undefined
+): Promise<VideoTranscript> {
+  const query = language ? `?lang=${encodeURIComponent(language)}` : '';
   // The API reads `lang`; sending `language` was silently ignored and always
   // returned the video's default caption track.
-  const apiUrl = `${getApiBaseUrl()}/transcript/${videoId}?lang=${encodeURIComponent(language)}`;
+  const apiUrl = `${getApiBaseUrl()}/transcript/${videoId}${query}`;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -172,7 +207,7 @@ export async function fetchYouTubeTranscript(
       title: data.title ?? meta.title,
       thumbnail: data.thumbnail ?? meta.thumbnail,
       duration: data.duration ?? formatDuration(segments),
-      language: data.language ?? language,
+      language: data.language ?? language ?? 'en',
       segments,
     };
   } catch (err: unknown) {

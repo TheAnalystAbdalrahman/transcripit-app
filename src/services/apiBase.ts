@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from '@/constants/config';
+import { devToolsEnabled } from '@src/config/devTools';
 
 const STORAGE_KEY = '@transcripit_api_base_override';
 
@@ -57,6 +58,14 @@ export function getHealthUrl(): string {
 }
 
 export async function loadApiBaseOverride(): Promise<void> {
+  // Hiding the settings UI is not sufficient on its own: an override persisted
+  // by an earlier development build would otherwise still be read here and
+  // silently redirect a production build's traffic. Ignore stored overrides
+  // outright unless this build enables developer tools.
+  if (!devToolsEnabled) {
+    override = null;
+    return;
+  }
   try {
     const saved = await AsyncStorage.getItem(STORAGE_KEY);
     override = saved ? normalizeBaseUrl(saved) : null;
@@ -67,6 +76,7 @@ export async function loadApiBaseOverride(): Promise<void> {
 
 /** Persist an override, or pass null to fall back to the bundled value. */
 export async function setApiBaseOverride(url: string | null): Promise<void> {
+  if (!devToolsEnabled) return;
   const next = url === null ? null : normalizeBaseUrl(url);
   override = next;
   try {
