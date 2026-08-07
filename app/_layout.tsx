@@ -10,6 +10,7 @@ import { useHistoryStore } from '@/stores/useHistoryStore';
 import { ThemeProvider } from '@src/theme/ThemeContext';
 import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
 import { loadApiBaseOverride } from '@src/services/apiBase';
+import { AuthProvider } from '@src/context/AuthContext';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 
 SplashScreen.preventAutoHideAsync();
@@ -57,6 +58,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
+        <AuthProvider>
           <Stack
             screenOptions={{
               headerShown: false,
@@ -68,9 +70,11 @@ export default function RootLayout() {
               name="transcript"
               options={{ title: 'TranscripIt', headerShown: false }}
             />
+            <Stack.Screen name="(auth)" options={{ presentation: 'modal' }} />
             <Stack.Screen name="+not-found" />
           </Stack>
           <ThemedStatusBar />
+        </AuthProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

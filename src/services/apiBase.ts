@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from '@/constants/config';
 import { devToolsEnabled } from '@src/config/devTools';
+import { getAccessToken } from '@src/services/supabase';
 
 const STORAGE_KEY = '@transcripit_api_base_override';
 
@@ -85,6 +86,31 @@ export async function setApiBaseOverride(url: string | null): Promise<void> {
   } catch {
     /* in-memory value still applies for this session */
   }
+}
+
+/**
+ * `fetch` against the API with the caller's access token attached when there is
+ * one.
+ *
+ * Centralised so no call site can forget it. Sending the token is what lets the
+ * server meter usage against the signed-in user's quota rather than a shared
+ * per-IP bucket — but it stays *optional*: the YouTube reader is free and
+ * anonymous, so a request with no token must still succeed, and a failure to
+ * read the token must never block the request.
+ */
+export async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers ?? {});
+  if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+
+  try {
+    const token = await getAccessToken();
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  } catch {
+    // Continue anonymously. Anything else would make a keystore hiccup look
+    // like the network being down.
+  }
+
+  return await fetch(url, { ...init, headers });
 }
 
 /**

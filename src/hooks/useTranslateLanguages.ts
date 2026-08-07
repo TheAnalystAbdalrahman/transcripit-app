@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getApiBaseUrl } from '@src/services/apiBase';
+import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
 import { TRANSLATION_LANGUAGES } from '@/constants/config';
 import type { Language } from '@/types';
 
@@ -31,8 +31,7 @@ export function useTranslateLanguages(sourceLang: string): {
 
     (async () => {
       try {
-        const res = await fetch(`${getApiBaseUrl()}/translate/languages`, {
-          headers: { Accept: 'application/json' },
+        const res = await apiFetch(`${getApiBaseUrl()}/translate/languages`, {
           signal: controller.signal,
         });
         if (!res.ok) return;

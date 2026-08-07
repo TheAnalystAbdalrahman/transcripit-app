@@ -1,5 +1,5 @@
 import type { Language, TranscriptSegment, VideoTranscript } from '@/types';
-import { getApiBaseUrl } from '@src/services/apiBase';
+import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -158,12 +158,9 @@ async function fetchTranscriptOnce(
 
   try {
     const [response, meta] = await Promise.all([
-      fetch(apiUrl, {
+      apiFetch(apiUrl, {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
       }),
       fetchVideoMeta(videoId),
@@ -238,8 +235,7 @@ export async function fetchAvailableLanguages(videoId: string): Promise<Language
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch(`${getApiBaseUrl()}/languages/${encodeURIComponent(videoId)}`, {
-      headers: { Accept: 'application/json' },
+    const res = await apiFetch(`${getApiBaseUrl()}/languages/${encodeURIComponent(videoId)}`, {
       signal: controller.signal,
     });
     if (!res.ok) return [];

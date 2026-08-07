@@ -1,0 +1,109 @@
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { LogIn, LogOut, UserRound } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
+import { layout } from '@src/theme';
+import { useTheme } from '@src/theme/ThemeContext';
+import { Card } from '@src/components/ui/Card';
+import { useAuth } from '@src/context/AuthContext';
+
+const ICON = 20;
+const STROKE = 1.8;
+
+/**
+ * Account state and the entry point to the auth screens.
+ *
+ * Signed out is a normal, supported state rather than a problem to nag about:
+ * the caption reader works fully without an account, so this explains what
+ * signing in adds instead of demanding it. Renders nothing when the build has
+ * no Supabase configuration, so a misconfigured build does not offer a door
+ * that leads nowhere.
+ */
+export function AccountCard() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const { isConfigured, isReady, isSignedIn, user, signOut } = useAuth();
+
+  if (!isConfigured) return null;
+
+  const confirmSignOut = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+    Alert.alert('Sign out', 'Your saved transcripts stay in your account.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: () => {
+          void signOut();
+          Haptics.selectionAsync();
+        },
+      },
+    ]);
+  };
+
+  if (!isReady) {
+    return (
+      <Card style={styles.card}>
+        <Text style={[styles.muted, { color: colors.textMuted }]}>Checking your account…</Text>
+      </Card>
+    );
+  }
+
+  if (!isSignedIn) {
+    return (
+      <Card style={styles.card}>
+        <Pressable
+          style={styles.row}
+          onPress={() => router.push('/(auth)/sign-in')}
+          accessibilityRole="button"
+        >
+          <LogIn size={ICON} color={colors.accent} strokeWidth={STROKE} />
+          <View style={styles.grow}>
+            <Text style={[styles.label, { color: colors.textPrimary }]}>Sign in</Text>
+            <Text style={[styles.muted, { color: colors.textMuted }]}>
+              Sync history and save transcripts across devices
+            </Text>
+          </View>
+        </Pressable>
+      </Card>
+    );
+  }
+
+  return (
+    <Card style={styles.card}>
+      <View
+        style={[
+          styles.row,
+          { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
+        ]}
+      >
+        <UserRound size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
+        <View style={styles.grow}>
+          <Text style={[styles.label, { color: colors.textPrimary }]} numberOfLines={1}>
+            {user?.email ?? 'Signed in'}
+          </Text>
+          <Text style={[styles.muted, { color: colors.textMuted }]}>Free plan</Text>
+        </View>
+      </View>
+      <Pressable style={styles.row} onPress={confirmSignOut} accessibilityRole="button">
+        <LogOut size={ICON} color={colors.accent} strokeWidth={STROKE} />
+        <Text style={[styles.label, { color: colors.accent }]}>Sign out</Text>
+      </Pressable>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { marginBottom: layout.spacing.lg },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: layout.spacing.md,
+    paddingVertical: layout.spacing.md,
+    paddingHorizontal: layout.spacing.md,
+    minHeight: 56,
+  },
+  grow: { flex: 1, gap: 2 },
+  label: { fontSize: 15, fontFamily: layout.font.bodyMedium },
+  muted: { fontSize: 12, fontFamily: layout.font.body },
+});
