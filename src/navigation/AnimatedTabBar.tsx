@@ -4,8 +4,8 @@ import {
   Pressable,
   Text,
   StyleSheet,
-  Dimensions,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,17 +14,90 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
-import { Home, Settings2 } from 'lucide-react-native';
+import {
+  Home,
+  Settings2,
+  Library,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { layout } from '@src/theme';
 import { useTheme } from '@src/theme/ThemeContext';
 import { tabBarTopShadow } from '@src/theme/shadowStyles';
 
-const { width: SCREEN_W } = Dimensions.get('window');
 const TAB_H = 72;
 const ICON = 22;
 const STROKE = 1.8;
 const PILL_W = 36;
+const ACTIVE_SCALE = 1.1;
+
+/**
+ * Icons by route name rather than by index. The previous
+ * `index === 0 ? Home : Settings2` gave every tab past the first the settings
+ * icon, so adding a third tab was silently wrong.
+ */
+const TAB_ICONS: Record<string, LucideIcon> = {
+  index: Home,
+  library: Library,
+  upload: Upload,
+  settings: Settings2,
+};
+
+function iconFor(routeName: string): LucideIcon {
+  return TAB_ICONS[routeName] ?? Home;
+}
+
+/**
+ * One tab. Extracted so each owns its own animated value.
+ *
+ * The previous implementation declared a fixed `scale0`/`scale1` pair and
+ * indexed into them, because hooks cannot be called in a loop — which meant a
+ * third tab read `undefined` as its animated style. Giving every tab its own
+ * component instance is the idiomatic fix and scales to any number of tabs.
+ */
+function TabItem({
+  routeName,
+  label,
+  isFocused,
+  color,
+  onPress,
+}: {
+  routeName: string;
+  label: string;
+  isFocused: boolean;
+  color: string;
+  onPress: () => void;
+}) {
+  const scale = useSharedValue(isFocused ? ACTIVE_SCALE : 1);
+
+  useEffect(() => {
+    scale.value = withSpring(isFocused ? ACTIVE_SCALE : 1);
+  }, [isFocused, scale]);
+
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const Icon = iconFor(routeName);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: isFocused }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={styles.tab}
+    >
+      <Animated.View style={iconStyle}>
+        <Icon size={ICON} color={color} strokeWidth={STROKE} />
+      </Animated.View>
+      <Text style={[styles.label, { color }]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
 
 export function AnimatedTabBar({
   state,
@@ -33,40 +106,24 @@ export function AnimatedTabBar({
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
-  const tabCount = state.routes.length;
-  const tabSlot = SCREEN_W / tabCount;
-  const activeIndex = state.index;
+  // Reactive, unlike the module-scope Dimensions.get('window') this replaced,
+  // which was captured once at import and stayed wrong after a rotation.
+  const { width: screenWidth } = useWindowDimensions();
 
-  const pillLeft = useSharedValue(
-    activeIndex * tabSlot + tabSlot / 2 - PILL_W / 2
-  );
+  const tabCount = Math.max(1, state.routes.length);
+  const tabSlot = screenWidth / tabCount;
+  const activeIndex = state.index;
+  const pillTarget = activeIndex * tabSlot + tabSlot / 2 - PILL_W / 2;
+
+  const pillLeft = useSharedValue(pillTarget);
 
   useEffect(() => {
-    pillLeft.value = withSpring(
-      activeIndex * tabSlot + tabSlot / 2 - PILL_W / 2,
-      { damping: 18, stiffness: 180 }
-    );
-  }, [activeIndex, tabSlot, pillLeft]);
+    pillLeft.value = withSpring(pillTarget, { damping: 18, stiffness: 180 });
+  }, [pillTarget, pillLeft]);
 
   const pillStyle = useAnimatedStyle(() => ({
     left: pillLeft.value,
   }));
-
-  const scale0 = useSharedValue(activeIndex === 0 ? 1.1 : 1);
-  const scale1 = useSharedValue(activeIndex === 1 ? 1.1 : 1);
-
-  useEffect(() => {
-    scale0.value = withSpring(activeIndex === 0 ? 1.1 : 1);
-    scale1.value = withSpring(activeIndex === 1 ? 1.1 : 1);
-  }, [activeIndex, scale0, scale1]);
-
-  const a0 = useAnimatedStyle(() => ({
-    transform: [{ scale: scale0.value }],
-  }));
-  const a1 = useAnimatedStyle(() => ({
-    transform: [{ scale: scale1.value }],
-  }));
-  const iconStyles = [a0, a1];
 
   return (
     <View
@@ -91,7 +148,6 @@ export function AnimatedTabBar({
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
           const label = descriptors[route.key].options.title ?? route.name;
-          const color = isFocused ? colors.tabActive : colors.tabInactive;
 
           const onPress = () => {
             Haptics.selectionAsync();
@@ -106,21 +162,14 @@ export function AnimatedTabBar({
           };
 
           return (
-            <Pressable
+            <TabItem
               key={route.key}
-              accessibilityRole="button"
+              routeName={route.name}
+              label={label}
+              isFocused={isFocused}
+              color={isFocused ? colors.tabActive : colors.tabInactive}
               onPress={onPress}
-              style={styles.tab}
-            >
-              <Animated.View style={iconStyles[index]}>
-                {index === 0 ? (
-                  <Home size={ICON} color={color} strokeWidth={STROKE} />
-                ) : (
-                  <Settings2 size={ICON} color={color} strokeWidth={STROKE} />
-                )}
-              </Animated.View>
-              <Text style={[styles.label, { color }]}>{label}</Text>
-            </Pressable>
+            />
           );
         })}
       </View>
