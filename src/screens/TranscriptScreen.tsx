@@ -25,8 +25,6 @@ import {
   File,
   X,
   AlertCircle,
-  Headphones,
-  Pause,
 } from 'lucide-react-native';
 import * as ExpoClipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -36,7 +34,6 @@ import { useAnimatedScreenBackground } from '@src/theme/useAnimatedThemeColors';
 import { useTranscript } from '@src/hooks/useTranscript';
 import { useTranslation } from '@src/hooks/useTranslation';
 import { useVideoSync } from '@/hooks/useVideoSync';
-import { useAudio } from '@src/context/AudioContext';
 import { useHistoryStore } from '@/stores/useHistoryStore';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { SearchBar } from '@/components/SearchBar';
@@ -46,7 +43,6 @@ import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
 import { OfflineBanner } from '@src/components/ui/OfflineBanner';
-import { MiniPlayer } from '@/components/MiniPlayer';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
 import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
@@ -111,27 +107,9 @@ export function TranscriptScreen() {
     );
   }, [targetLanguage]);
 
-  const {
-    isPlaying: audioPlaying,
-    isLoading: audioLoading,
-    position: audioPosition,
-    currentVideoId: audioVideoId,
-    error: audioError,
-    loadAndPlay,
-    pause: pauseAudio,
-    isCurrentVideo,
-    clearError: clearAudioError,
-  } = useAudio();
-
   const { activeSegmentIndex, setCurrentTime, handleSegmentPress, playerRef } = useVideoSync(
     displaySegments,
-    transcript?.videoId,
-    {
-      externalTime:
-        transcript && audioPlaying && isCurrentVideo(transcript.videoId)
-          ? audioPosition * 1000
-          : undefined,
-    }
+    transcript?.videoId
   );
 
   const flashListRef = useRef<FlashList<TranscriptSegmentType>>(null);
@@ -261,22 +239,6 @@ export function TranscriptScreen() {
     setSearchQuery(query);
   }, []);
 
-  const handleListen = async () => {
-    if (!transcript) return;
-    clearAudioError();
-    if (audioPlaying && isCurrentVideo(transcript.videoId)) {
-      await pauseAudio();
-    } else {
-      await loadAndPlay(
-        transcript.videoId,
-        transcript.title,
-        transcript.thumbnail ?? ''
-      );
-    }
-  };
-
-  const miniPlayerPad = audioVideoId ? 120 : 0;
-
   return (
     <Animated.View
       style={[
@@ -368,27 +330,6 @@ export function TranscriptScreen() {
                 Export
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => void handleListen()}
-              style={styles.actionBtn}
-              disabled={audioLoading && isCurrentVideo(transcript.videoId)}
-            >
-              {audioLoading && isCurrentVideo(transcript.videoId) ? (
-                <ActivityIndicator size="small" color={colors.accent} />
-              ) : audioPlaying && isCurrentVideo(transcript.videoId) ? (
-                <>
-                  <Pause size={ICON} color={colors.accent} strokeWidth={STROKE} />
-                  <Text style={[styles.actionLabel, { color: colors.accent }]}>Playing</Text>
-                </>
-              ) : (
-                <>
-                  <Headphones size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
-                  <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
-                    Listen
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
             <TranslateButton
               sourceLang={selectedLanguage}
               segments={transcript.segments}
@@ -416,34 +357,6 @@ export function TranscriptScreen() {
           <View style={styles.offlineSlot}>
             <OfflineBanner />
           </View>
-          {audioError ? (
-            <View
-              style={[
-                styles.translationErrorBanner,
-                {
-                  backgroundColor: colors.accentSoft,
-                  borderBottomColor: colors.border,
-                },
-              ]}
-            >
-              <AlertCircle size={16} color={colors.accent} strokeWidth={2} />
-              <Text
-                style={[
-                  styles.translationErrorText,
-                  { color: colors.accent, fontFamily: layout.font.body },
-                ]}
-              >
-                {audioError}
-              </Text>
-              <Pressable
-                onPress={() => clearAudioError()}
-                hitSlop={12}
-                accessibilityLabel="Dismiss audio error"
-              >
-                <X size={18} color={colors.textSecondary} strokeWidth={2} />
-              </Pressable>
-            </View>
-          ) : null}
           {translationError ? (
             <View
               style={[
@@ -510,7 +423,7 @@ export function TranscriptScreen() {
             </View>
           ) : null}
           <SearchBar onSearch={handleSearch} />
-          <View style={[styles.listWrap, { paddingBottom: miniPlayerPad }]}>
+          <View style={styles.listWrap}>
             <TranscriptView
               segments={displaySegments}
               activeIndex={activeSegmentIndex}
@@ -528,7 +441,6 @@ export function TranscriptScreen() {
         style={[styles.miniPlayerDock, { paddingBottom: insets.bottom }]}
         pointerEvents="box-none"
       >
-        <MiniPlayer placement="transcript" />
       </View>
 
       <Modal

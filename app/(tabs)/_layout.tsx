@@ -1,18 +1,12 @@
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
 import { AnimatedTabBar } from '@src/navigation/AnimatedTabBar';
-import { MiniPlayer } from '@/components/MiniPlayer';
 
 export default function TabLayout() {
   return (
     <View style={{ flex: 1 }}>
       <Tabs
-        tabBar={(props) => (
-          <View>
-            <MiniPlayer />
-            <AnimatedTabBar {...props} />
-          </View>
-        )}
+        tabBar={(props) => <AnimatedTabBar {...props} />}
         screenOptions={{
           headerShown: false,
         }}

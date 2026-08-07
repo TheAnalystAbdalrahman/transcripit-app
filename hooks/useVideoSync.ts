@@ -1,14 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { TranscriptSegment } from '@/types';
 
-export interface UseVideoSyncOptions {
-  /**
-   * Playback time in milliseconds. When provided, drives the active segment instead of the
-   * video player’s internal time (e.g. background audio).
-   */
-  externalTime?: number | null;
-}
-
 interface UseVideoSyncReturn {
   currentTime: number;
   activeSegmentIndex: number;
@@ -19,19 +11,16 @@ interface UseVideoSyncReturn {
 
 export function useVideoSync(
   segments: TranscriptSegment[],
-  videoId?: string,
-  options?: UseVideoSyncOptions
+  videoId?: string
 ): UseVideoSyncReturn {
   const [currentTime, setCurrentTime] = useState(0);
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(-1);
   const playerRef = useRef<any>(null);
   const lastVideoIdRef = useRef<string | undefined>(undefined);
 
-  const externalTime = options?.externalTime;
-  const effectiveTime =
-    externalTime != null && Number.isFinite(externalTime)
-      ? externalTime / 1000
-      : currentTime;
+  // Previously this could be driven by an external clock (background audio).
+  // With that feature removed the video player is the only time source.
+  const effectiveTime = currentTime;
 
   useEffect(() => {
     if (videoId !== undefined && videoId !== lastVideoIdRef.current) {
