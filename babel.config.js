@@ -2,9 +2,8 @@ module.exports = function (api) {
   api.cache(true);
   return {
     presets: ['babel-preset-expo'],
-    // Reanimated 3 uses its own Babel plugin. (Reanimated 4 replaced this with
-    // react-native-worklets/plugin, but 4.x is New-Architecture-only and this
-    // app targets the old architecture so react-native-track-player compiles.)
-    plugins: ['react-native-reanimated/plugin'],
+    // babel-preset-expo auto-adds react-native-worklets/plugin when the package
+    // is installed, which is what Reanimated 4 requires. Listing a Reanimated
+    // plugin here as well would double-apply the transform.
   };
 };
