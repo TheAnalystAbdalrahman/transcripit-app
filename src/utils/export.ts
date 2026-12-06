@@ -2,6 +2,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import type { VideoTranscript } from '@/types';
+import { formatClock } from '@src/utils/time';
+import { isRTL } from '@src/utils/rtl';
 
 function getCacheDir(): string {
   const dir = FileSystem.cacheDirectory;
@@ -70,18 +72,6 @@ function secondsToSrtTime(totalSeconds: number): string {
   );
 }
 
-/** Convert seconds to MM:SS or HH:MM:SS (readable format). */
-function secondsToReadableTime(totalSeconds: number): string {
-  const secs = Math.max(0, Math.floor(totalSeconds));
-  const hours = Math.floor(secs / 3600);
-  const minutes = Math.floor((secs % 3600) / 60);
-  const seconds = secs % 60;
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-  }
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-}
-
 // ─── EXPORT AS .TXT ──────────────────────────────────────────────
 export async function exportAsTxt(transcript: VideoTranscript): Promise<void> {
   const filename = sanitizeFilename(transcript.title, transcript.videoId);
@@ -97,7 +87,7 @@ export async function exportAsTxt(transcript: VideoTranscript): Promise<void> {
     '─'.repeat(50),
     '',
     ...transcript.segments.map(
-      (s) => `[${secondsToReadableTime(s.start)}] ${s.text}`
+      (s) => `[${formatClock(s.start)}] ${s.text}`
     ),
   ];
 
@@ -176,8 +166,8 @@ export async function exportAsPdf(transcript: VideoTranscript): Promise<void> {
   const rows = transcript.segments
     .map((seg, index) => {
       const bg = index % 2 === 0 ? '#1E293B' : '#162032';
-      const time = secondsToReadableTime(seg.start);
-      const isRtl = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/.test(seg.text);
+      const time = formatClock(seg.start);
+      const isRtl = isRTL(seg.text);
       const textSafe = escapeHtml(seg.text);
       return `
       <tr style="background:${bg}">

@@ -1,5 +1,6 @@
 import type { Language, TranscriptSegment, VideoTranscript } from '@/types';
 import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
+import { formatClock } from '@src/utils/time';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 
@@ -305,12 +306,5 @@ export async function fetchAvailableLanguages(videoId: string): Promise<Language
 function formatDuration(segments: { start: number; duration: number }[]): string {
   if (!segments.length) return '0:00';
   const last = segments[segments.length - 1];
-  const total = last.start + last.duration;
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = Math.floor(total % 60);
-  if (h > 0) {
-    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  }
-  return `${m}:${s.toString().padStart(2, '0')}`;
+  return formatClock(last.start + last.duration);
 }
