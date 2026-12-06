@@ -204,7 +204,10 @@ async function fetchTranscriptOnce(
       title: data.title ?? meta.title,
       thumbnail: data.thumbnail ?? meta.thumbnail,
       duration: data.duration ?? formatDuration(segments),
-      language: data.language ?? language ?? 'en',
+      // The API reports the track it actually returned. Only when it cannot is
+      // the request echoed; with neither, "auto" lets translation detect it
+      // instead of wrongly assuming English.
+      language: data.language ?? language ?? 'auto',
       segments,
     };
   } catch (err: unknown) {

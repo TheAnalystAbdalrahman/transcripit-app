@@ -127,6 +127,17 @@ export function TranscriptScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- language changes use handleLanguageChange
   }, [url, fetchTranscript]);
 
+  // The track that loaded is the source of truth. After a fallback to the
+  // video's default track it differs from what was asked for, and the picker
+  // and translation must follow it, not the request.
+  const sourceLanguage = transcript?.language || selectedLanguage;
+  useEffect(() => {
+    const loaded = transcript?.language;
+    if (loaded && languages.some((l) => l.code === loaded)) {
+      setSelectedLanguage(loaded);
+    }
+  }, [transcript?.language, languages]);
+
   // Populate the language picker with the tracks this video actually has, once
   // the transcript has resolved a video id. Runs per video, not per language.
   useEffect(() => {
@@ -331,7 +342,7 @@ export function TranscriptScreen() {
               </Text>
             </TouchableOpacity>
             <TranslateButton
-              sourceLang={selectedLanguage}
+              sourceLang={sourceLanguage}
               segments={transcript.segments}
               isTranslating={isTranslating}
               isTranslated={isTranslated}
@@ -340,7 +351,7 @@ export function TranscriptScreen() {
                 translate(
                   transcript.videoId,
                   transcript.segments,
-                  selectedLanguage,
+                  sourceLanguage,
                   code
                 )
               }
