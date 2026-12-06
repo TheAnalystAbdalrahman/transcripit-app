@@ -1,7 +1,7 @@
 import { tokens } from './tokens';
 
 export { tokens };
-export type { ThemeMode, ThemePreference, ThemeColors, ThemeShadowStrings } from './tokens';
+export type { ThemeMode, ThemePreference, ThemeColors } from './tokens';
 
 export const layout = {
   spacing: { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 },
@@ -15,9 +15,3 @@ export const layout = {
     mono: 'JetBrainsMono_400Regular',
   },
 } as const;
-
-/** @deprecated use `layout` — kept for gradual migration */
-export const theme = {
-  ...layout,
-  colors: tokens.dark.colors,
-};

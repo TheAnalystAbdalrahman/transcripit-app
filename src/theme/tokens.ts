@@ -9,9 +9,7 @@ export const tokens = {
       borderFocus: '#DC2626',
 
       accent: '#DC2626',
-      accentHover: '#B91C1C',
       accentSoft: '#DC262618',
-      accentGlow: '#DC262640',
       /** Wash behind the transcript line being spoken. */
       activeLine: '#DC262624',
 
@@ -41,12 +39,6 @@ export const tokens = {
       /** Letterbox behind video; black in both themes. */
       media: '#000000',
     },
-    shadows: {
-      card: '0 4px 24px rgba(0,0,0,0.4)',
-      input: '0 0 0 3px rgba(220,38,38,0.2)',
-      button: '0 4px 16px rgba(220,38,38,0.4)',
-      glow: '0 0 32px rgba(220,38,38,0.15)',
-    },
   },
   light: {
     colors: {
@@ -58,9 +50,7 @@ export const tokens = {
       borderFocus: '#DC2626',
 
       accent: '#DC2626',
-      accentHover: '#B91C1C',
       accentSoft: '#DC262610',
-      accentGlow: '#DC262625',
       activeLine: '#DC26261A',
 
       timestamp: '#0284C7',
@@ -87,12 +77,6 @@ export const tokens = {
       overlay: 'rgba(15,23,42,0.45)',
       media: '#000000',
     },
-    shadows: {
-      card: '0 2px 12px rgba(0,0,0,0.08)',
-      input: '0 0 0 3px rgba(220,38,38,0.15)',
-      button: '0 4px 14px rgba(220,38,38,0.35)',
-      glow: '0 0 24px rgba(220,38,38,0.08)',
-    },
   },
 } as const;
 
@@ -105,6 +89,3 @@ export type ThemeMode = 'dark' | 'light';
 export type ThemePreference = ThemeMode | 'system';
 
 export type ThemeColors = (typeof tokens)['dark']['colors'];
-export type ThemeShadowStrings =
-  | (typeof tokens)['dark']['shadows']
-  | (typeof tokens)['light']['shadows'];

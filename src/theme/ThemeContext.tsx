@@ -9,16 +9,10 @@ import React, {
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  useSharedValue,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
-import {
   tokens,
   type ThemeMode,
   type ThemePreference,
   type ThemeColors,
-  type ThemeShadowStrings,
 } from './tokens';
 
 const STORAGE_KEY = '@transcripit_theme';
@@ -39,12 +33,7 @@ interface ThemeContextType {
   /** What the user selected, including 'system'. */
   preference: ThemePreference;
   colors: ThemeColors;
-  shadows: ThemeShadowStrings;
-  themeTransition: SharedValue<number>;
   setPreference: (preference: ThemePreference) => void;
-  /** @deprecated Use setPreference. Kept so existing call sites keep working. */
-  setMode: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
   isDark: boolean;
 }
 
@@ -61,8 +50,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const mode: ThemeMode =
     preference === 'system' ? (systemScheme ?? SYSTEM_FALLBACK) : preference;
 
-  const themeTransition = useSharedValue(mode === 'light' ? 1 : 0);
-
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
@@ -73,22 +60,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {});
   }, []);
 
-  // Drives the cross-fade, and covers the case where the OS scheme changes while
-  // the app is open under the 'system' preference.
-  useEffect(() => {
-    themeTransition.value = withTiming(mode === 'light' ? 1 : 0, { duration: 350 });
-  }, [mode, themeTransition]);
-
   const setPreference = useCallback((next: ThemePreference) => {
     setPreferenceState(next);
     AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
   }, []);
-
-  const toggleTheme = useCallback(() => {
-    // Resolves against what is currently on screen, so toggling out of 'system'
-    // moves to the opposite of what the user is actually looking at.
-    setPreference(mode === 'dark' ? 'light' : 'dark');
-  }, [mode, setPreference]);
 
   const value = useMemo((): ThemeContextType => {
     const pack = tokens[mode];
@@ -96,14 +71,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       mode,
       preference,
       colors: pack.colors as ThemeColors,
-      shadows: pack.shadows,
-      themeTransition,
       setPreference,
-      setMode: setPreference,
-      toggleTheme,
       isDark: mode === 'dark',
     };
-  }, [mode, preference, setPreference, toggleTheme, themeTransition]);
+  }, [mode, preference, setPreference]);
 
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
@@ -117,5 +88,3 @@ export function useTheme() {
   }
   return ctx;
 }
-
-export const useAppTheme = useTheme;

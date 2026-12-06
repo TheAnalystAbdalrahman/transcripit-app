@@ -7,8 +7,8 @@ import { useNetworkStatus } from '@src/hooks/useNetworkStatus';
 
 /**
  * Renders nothing while online. Placed at the top of a screen so the user learns
- * why a fetch failed before blaming the app — transcripts, translation, and
- * audio all require the network, and none of it is cached locally.
+ * why a fetch failed before blaming the app — transcripts and translation
+ * both require the network, and neither is cached locally.
  */
 export function OfflineBanner() {
   const { colors } = useTheme();
