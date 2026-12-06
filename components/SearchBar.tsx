@@ -7,7 +7,7 @@ import { layout } from '@src/theme';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;
-  /** Lines matching the current search, or null when not searching. */
+  /** Lines matching the current search, or null when not searching. Hidden at zero. */
   resultCount?: number | null;
 }
 
@@ -69,7 +69,8 @@ export function SearchBar({ onSearch, resultCount = null }: SearchBarProps) {
           </Pressable>
         ) : null}
       </View>
-      {resultCount !== null ? (
+      {/* At zero the list's empty state already says so. */}
+      {resultCount ? (
         <Text
           accessibilityLiveRegion="polite"
           style={[styles.count, { color: colors.textSecondary }]}
