@@ -18,7 +18,8 @@ export const tokens = {
 
       textPrimary: '#F8FAFC',
       textSecondary: '#94A3B8',
-      textMuted: '#475569',
+      // ≥ 4.5:1 on background, surface and surfaceElevated (WCAG AA body text).
+      textMuted: '#8E9CB2',
       textOnAccent: '#FFFFFF',
 
       success: '#22C55E',
@@ -30,7 +31,7 @@ export const tokens = {
       navBackground: '#0A0A0A',
       navBorder: '#1E293B',
       tabActive: '#DC2626',
-      tabInactive: '#475569',
+      tabInactive: '#8E9CB2',
 
       overlay: 'rgba(0,0,0,0.55)',
       /** Letterbox behind video; black in both themes. */
@@ -62,7 +63,8 @@ export const tokens = {
 
       textPrimary: '#0F172A',
       textSecondary: '#475569',
-      textMuted: '#94A3B8',
+      // ≥ 4.5:1 on background, surface and surfaceElevated (WCAG AA body text).
+      textMuted: '#5F6E84',
       textOnAccent: '#FFFFFF',
 
       success: '#16A34A',
@@ -74,7 +76,7 @@ export const tokens = {
       navBackground: '#FFFFFF',
       navBorder: '#E2E8F0',
       tabActive: '#DC2626',
-      tabInactive: '#94A3B8',
+      tabInactive: '#5F6E84',
 
       overlay: 'rgba(15,23,42,0.45)',
       media: '#000000',

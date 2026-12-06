@@ -13,7 +13,7 @@ export default function SignUpScreen() {
   return (
     <AuthForm
       title="Create an account"
-      subtitle="Keep your history and saved transcripts on every device you use."
+      subtitle="An account gives you your own monthly translation allowance. Your history stays on this device."
       submitLabel="Create account"
       fields={['email', 'password']}
       onSubmit={signUp}
@@ -26,7 +26,11 @@ export default function SignUpScreen() {
         <View style={styles.footer}>
           <View style={styles.row}>
             <Text style={[styles.muted, { color: colors.textMuted }]}>Already have one? </Text>
-            <Pressable onPress={() => router.replace('/(auth)/sign-in')} hitSlop={8}>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.replace('/(auth)/sign-in')}
+              hitSlop={8}
+            >
               <Text style={[styles.link, { color: colors.accent }]}>Sign in</Text>
             </Pressable>
           </View>

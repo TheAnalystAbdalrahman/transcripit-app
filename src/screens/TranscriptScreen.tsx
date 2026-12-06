@@ -43,6 +43,8 @@ import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
 import { OfflineBanner } from '@src/components/ui/OfflineBanner';
+import { Toast, useToast } from '@src/components/ui/Toast';
+import { useAnnounce } from '@src/hooks/useAnnounce';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
 import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
@@ -90,6 +92,11 @@ export function TranscriptScreen() {
     resetTranslation,
   } = useTranslation();
 
+  // Errors appear in place without moving focus; read them out.
+  useAnnounce(error);
+  useAnnounce(translationError);
+  const toast = useToast();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -127,6 +134,17 @@ export function TranscriptScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- language changes use handleLanguageChange
   }, [url, fetchTranscript]);
 
+  // The track that loaded is the source of truth. After a fallback to the
+  // video's default track it differs from what was asked for, and the picker
+  // and translation must follow it, not the request.
+  const sourceLanguage = transcript?.language || selectedLanguage;
+  useEffect(() => {
+    const loaded = transcript?.language;
+    if (loaded && languages.some((l) => l.code === loaded)) {
+      setSelectedLanguage(loaded);
+    }
+  }, [transcript?.language, languages]);
+
   // Populate the language picker with the tracks this video actually has, once
   // the transcript has resolved a video id. Runs per video, not per language.
   useEffect(() => {
@@ -159,9 +177,8 @@ export function TranscriptScreen() {
     const active = displaySegments[activeSegmentIndex];
     if (!active) return -1;
     if (!searchQuery.trim()) return activeSegmentIndex;
-    return filteredSegments.findIndex(
-      (s) => s.start === active.start && s.text === active.text
-    );
+    // Same objects as displaySegments, so identity is exact (repeated lines too).
+    return filteredSegments.indexOf(active);
   }, [transcript, activeSegmentIndex, filteredSegments, searchQuery, displaySegments]);
 
   useEffect(() => {
@@ -188,6 +205,7 @@ export function TranscriptScreen() {
       const text = displaySegments.map((s) => s.text).join('\n');
       await ExpoClipboard.setStringAsync(text);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      toast.show('Transcript copied');
     }
   };
 
@@ -257,6 +275,8 @@ export function TranscriptScreen() {
         ]}
       >
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             router.back();
@@ -276,16 +296,38 @@ export function TranscriptScreen() {
           <LoadingSkeleton />
         </View>
       ) : error ? (
-        <View style={styles.center}>
-          <Text style={[styles.err, { color: colors.error }]}>{error}</Text>
+        <View style={styles.center} accessibilityLiveRegion="polite">
+          <AlertCircle size={40} color={colors.textMuted} strokeWidth={1.8} />
+          <Text
+            accessibilityRole="header"
+            style={[styles.errTitle, { color: colors.textPrimary }]}
+          >
+            Couldn&apos;t load this transcript
+          </Text>
+          <Text style={[styles.err, { color: colors.textSecondary }]}>{error}</Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => {
+              clearError();
+              if (url) {
+                void fetchTranscript(url, selectedLanguage).catch(() => {
+                  /* error state handled in useTranscript */
+                });
+              }
+            }}
+            style={[styles.btn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.btnText, { color: colors.textOnAccent }]}>Try again</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => {
               clearError();
               router.back();
             }}
-            style={[styles.btn, { backgroundColor: colors.accent }]}
+            style={styles.btnSecondary}
           >
-            <Text style={[styles.btnText, { color: colors.textOnAccent }]}>Go Back</Text>
+            <Text style={[styles.btnText, { color: colors.textSecondary }]}>Go back</Text>
           </TouchableOpacity>
         </View>
       ) : transcript ? (
@@ -304,19 +346,32 @@ export function TranscriptScreen() {
               },
             ]}
           >
-            <TouchableOpacity onPress={handleCopyAll} style={styles.actionBtn}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Copy transcript"
+              onPress={handleCopyAll}
+              style={styles.actionBtn}
+            >
               <Copy size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
               <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
                 Copy
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleShare} style={styles.actionBtn}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Share transcript"
+              onPress={handleShare}
+              style={styles.actionBtn}
+            >
               <Share2 size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
               <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
                 Share
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Export transcript"
+              accessibilityState={{ disabled: exporting, busy: exporting }}
               onPress={() => setExportMenuOpen(true)}
               style={styles.actionBtn}
               disabled={exporting}
@@ -331,7 +386,7 @@ export function TranscriptScreen() {
               </Text>
             </TouchableOpacity>
             <TranslateButton
-              sourceLang={selectedLanguage}
+              sourceLang={sourceLanguage}
               segments={transcript.segments}
               isTranslating={isTranslating}
               isTranslated={isTranslated}
@@ -340,7 +395,7 @@ export function TranscriptScreen() {
                 translate(
                   transcript.videoId,
                   transcript.segments,
-                  selectedLanguage,
+                  sourceLanguage,
                   code
                 )
               }
@@ -377,6 +432,7 @@ export function TranscriptScreen() {
                 {translationError}
               </Text>
               <Pressable
+                accessibilityRole="button"
                 onPress={() => clearTranslationError()}
                 hitSlop={12}
                 accessibilityLabel="Dismiss translation error"
@@ -409,7 +465,10 @@ export function TranscriptScreen() {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   showOriginal();
                 }}
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Show original transcript"
+                // 44 pt tall hit area around the 13 pt link.
+                hitSlop={{ top: 14, bottom: 14, left: 8, right: 12 }}
               >
                 <Text
                   style={[
@@ -450,11 +509,16 @@ export function TranscriptScreen() {
         onRequestClose={() => setExportMenuOpen(false)}
       >
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           activeOpacity={1}
           onPress={() => setExportMenuOpen(false)}
           style={styles.exportBackdrop}
         >
           <TouchableOpacity
+            accessible={false}
+            accessibilityViewIsModal
             activeOpacity={1}
             onPress={() => {}}
             style={[
@@ -469,6 +533,7 @@ export function TranscriptScreen() {
             </Text>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('txt')}
               style={[
                 styles.exportOption,
@@ -489,6 +554,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('srt')}
               style={[
                 styles.exportOption,
@@ -509,6 +575,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('pdf')}
               style={[
                 styles.exportOption,
@@ -529,6 +596,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => setExportMenuOpen(false)}
               style={[styles.exportCancel, { borderColor: colors.border }]}
             >
@@ -539,6 +607,8 @@ export function TranscriptScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
+
+      <Toast message={toast.message} bottomOffset={insets.bottom} />
     </Animated.View>
   );
 }
@@ -572,7 +642,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: layout.spacing.lg,
   },
-  err: { textAlign: 'center', marginBottom: layout.spacing.md, fontFamily: layout.font.body },
+  errTitle: {
+    marginTop: layout.spacing.md,
+    fontSize: 17,
+    textAlign: 'center',
+    fontFamily: layout.font.displaySemiBold,
+  },
+  err: {
+    marginTop: layout.spacing.sm,
+    marginBottom: layout.spacing.lg,
+    fontSize: 15,
+    lineHeight: 21,
+    textAlign: 'center',
+    fontFamily: layout.font.body,
+  },
+  btnSecondary: {
+    marginTop: layout.spacing.sm,
+    paddingHorizontal: layout.spacing.lg,
+    paddingVertical: layout.spacing.sm,
+  },
   btn: {
     paddingHorizontal: layout.spacing.lg,
     paddingVertical: layout.spacing.sm,

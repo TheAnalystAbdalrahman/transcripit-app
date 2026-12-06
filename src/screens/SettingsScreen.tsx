@@ -7,7 +7,6 @@ import {
   Modal,
   Alert,
   StyleSheet,
-  Linking,
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,11 +21,11 @@ import {
   Sun,
   Globe,
   Trash2,
-  Star,
   ChevronRight,
   Smartphone as SmartphoneIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import Constants from 'expo-constants';
 import { layout } from '@src/theme';
 import { useTheme } from '@src/theme/ThemeContext';
 import type { ThemePreference } from '@src/theme/tokens';
@@ -41,6 +40,8 @@ import { useHistoryStore } from '@/stores/useHistoryStore';
 
 const ICON = 22;
 const STROKE = 1.8;
+/** From app.json via expo-constants, so it cannot drift from the build. */
+const APP_VERSION = Constants.expoConfig?.version ? `v${Constants.expoConfig.version}` : '';
 
 // A globally-chosen caption language can only ever be a preference: captions
 // exist per video. fetchYouTubeTranscript falls back to the video's own default
@@ -100,6 +101,9 @@ function ThemeToggle() {
         return (
           <Pressable
             key={value}
+            accessibilityRole="radio"
+            accessibilityLabel={`${label} theme`}
+            accessibilityState={{ checked: isActive, selected: isActive }}
             onPress={() => {
               if (!isActive) {
                 Haptics.selectionAsync();
@@ -204,6 +208,9 @@ export function SettingsScreen() {
         <Card style={styles.card}>
           <Animated.View entering={FadeInRight.delay(80)}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Preferred captions, ${selectedLangName}`}
+              accessibilityHint="Opens the list of caption languages"
               style={styles.row}
               onPress={() => setShowLang(true)}
               activeOpacity={0.85}
@@ -222,7 +229,7 @@ export function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.textMuted }]}>Data</Text>
         <Card style={styles.card}>
-          <TouchableOpacity style={styles.row} onPress={handleClear}>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={handleClear}>
             <Trash2 size={ICON} color={colors.error} strokeWidth={STROKE} />
             <Text style={[styles.destructive, { color: colors.error }]}>
               Clear History
@@ -239,34 +246,24 @@ export function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.textMuted }]}>About</Text>
         <Card style={styles.card}>
-          <View
-            style={[
-              styles.row,
-              { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
-            ]}
-          >
+          {/* A "Rate this app" row belongs here once there is a store listing,
+              using the native review prompt rather than a web link. */}
+          <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>
               TranscripIt
             </Text>
             <Text style={[styles.rowValue, { color: colors.textSecondary }]}>
-              v1.0.0
+              {APP_VERSION}
             </Text>
           </View>
-          <TouchableOpacity
-            style={styles.row}
-            onPress={() => Linking.openURL('https://example.com/rate')}
-          >
-            <Star size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>
-              Rate this app
-            </Text>
-            <ChevronRight size={ICON} color={colors.textMuted} strokeWidth={STROKE} />
-          </TouchableOpacity>
         </Card>
       </ScrollView>
 
       <Modal visible={showLang} transparent animationType="fade">
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           style={[styles.modalBg, { backgroundColor: colors.overlay }]}
           activeOpacity={1}
           onPress={() => setShowLang(false)}
@@ -277,6 +274,9 @@ export function SettingsScreen() {
             </Text>
             {languages.map((lang) => (
               <TouchableOpacity
+                accessibilityRole="radio"
+                accessibilityLabel={lang.name}
+                accessibilityState={{ checked: lang.code === defaultLanguage }}
                 key={lang.code}
                 style={styles.langRow}
                 onPress={async () => {
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     marginBottom: layout.spacing.sm,
   },
   sectionFirst: {
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   section: {
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,

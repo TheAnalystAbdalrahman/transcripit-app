@@ -109,19 +109,26 @@ export function ApiServerCard() {
 
       <View style={styles.actions}>
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={apply}
           style={[styles.button, { backgroundColor: colors.accent }]}
         >
           <Text style={[styles.buttonText, { color: colors.textOnAccent }]}>Save &amp; test</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          accessibilityRole="button"
           onPress={runTest}
           style={[styles.button, styles.buttonGhost, { borderColor: colors.border }]}
         >
           <Text style={[styles.buttonText, { color: colors.textPrimary }]}>Test</Text>
         </TouchableOpacity>
         {isOverridden ? (
-          <TouchableOpacity onPress={reset} style={styles.iconButton}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Reset to the bundled API address"
+            onPress={reset}
+            style={styles.iconButton}
+          >
             <RotateCcw size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
           </TouchableOpacity>
         ) : null}

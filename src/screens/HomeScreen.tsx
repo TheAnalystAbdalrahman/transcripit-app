@@ -30,6 +30,7 @@ import { Card } from '@src/components/ui/Card';
 import { useClipboard } from '@src/hooks/useClipboard';
 import { useHistory } from '@src/hooks/useHistory';
 import { isValidYouTubeUrl } from '@src/utils/youtube';
+import { useAnnounce } from '@src/hooks/useAnnounce';
 import * as Haptics from 'expo-haptics';
 
 const ICON_HEADER = 28;
@@ -46,6 +47,7 @@ export function HomeScreen() {
 
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
+  useAnnounce(error);
   const shakeX = useSharedValue(0);
 
   useEffect(() => {
@@ -218,7 +220,7 @@ const styles = StyleSheet.create({
     marginBottom: layout.spacing.xl,
   },
   section: {
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 2,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,

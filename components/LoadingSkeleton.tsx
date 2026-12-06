@@ -2,6 +2,7 @@ import { View, Animated, StyleSheet } from 'react-native';
 import { useTheme } from '@src/theme/ThemeContext';
 import { layout } from '@src/theme';
 import { useEffect, useRef } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 
 const ROWS = [1, 2, 3, 4, 5];
 
@@ -17,8 +18,15 @@ const ROWS = [1, 2, 3, 4, 5];
 export function LoadingSkeleton() {
   const { colors } = useTheme();
   const opacity = useRef(new Animated.Value(0.35)).current;
+  // React Native's Animated ignores the system Reduce Motion setting, so the
+  // shimmer checks it here and stays a static placeholder when it is on.
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) {
+      opacity.setValue(0.6);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(opacity, {
@@ -35,7 +43,7 @@ export function LoadingSkeleton() {
     );
     loop.start();
     return () => loop.stop();
-  }, [opacity]);
+  }, [opacity, reduceMotion]);
 
   return (
     <View style={styles.wrap}>

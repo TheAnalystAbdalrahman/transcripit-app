@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import {
   View,
   TextInput,
@@ -10,8 +9,6 @@ import {
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
   interpolateColor,
 } from 'react-native-reanimated';
@@ -31,17 +28,6 @@ interface InputProps extends Omit<TextInputProps, 'style'> {
 export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputProps) {
   const { colors } = useTheme();
   const focused = useSharedValue(0);
-  const pulse = useSharedValue(0);
-
-  useEffect(() => {
-    pulse.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 1600 }),
-        withTiming(0, { duration: 1600 })
-      ),
-      -1
-    );
-  }, [pulse]);
 
   const shellStyle = useAnimatedStyle(() => {
     const borderColor = interpolateColor(
@@ -49,7 +35,7 @@ export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputPr
       [0, 1],
       [colors.border, colors.borderFocus]
     );
-    const glowOpacity = focused.value * 0.35 + pulse.value * 0.08;
+    const glowOpacity = focused.value * 0.35;
     return {
       borderColor,
       shadowColor: colors.accent,
@@ -90,6 +76,8 @@ export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputPr
           {...rest}
         />
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Paste link from clipboard"
           onPressIn={() => {
             pasteScale.value = withTiming(0.92, { duration: 80 });
           }}
@@ -100,7 +88,8 @@ export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputPr
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             onPastePress();
           }}
-          hitSlop={8}
+          // 22 pt icon + 11 pt each side = 44 pt hit area.
+          hitSlop={11}
         >
           <Animated.View style={pasteStyle}>
             <ClipboardPaste
