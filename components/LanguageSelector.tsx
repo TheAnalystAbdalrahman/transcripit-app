@@ -2,16 +2,16 @@ import {
   TouchableOpacity,
   Text,
   View,
-  Modal,
   FlatList,
   StyleSheet,
 } from 'react-native';
 import { Language } from '@/types';
 import { useTheme } from '@src/theme/ThemeContext';
-import { ChevronDown, Globe, AlertCircle } from 'lucide-react-native';
+import { ChevronDown, Globe } from 'lucide-react-native';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import { layout } from '@src/theme';
+import { BottomSheet } from '@src/components/ui/BottomSheet';
 
 interface LanguageSelectorProps {
   languages: Language[];
@@ -26,14 +26,12 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   const { colors } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
-  const [unavailableMsg, setUnavailableMsg] = useState('');
 
   const selectedLang = languages.find((l) => l.code === selectedLanguage);
 
   const handleSelect = (code: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setIsOpen(false);
-    setUnavailableMsg('');
 
     if (code === selectedLanguage) return;
 
@@ -67,123 +65,72 @@ export function LanguageSelector({
         <ChevronDown size={14} color={colors.textSecondary} strokeWidth={2} />
       </TouchableOpacity>
 
-      <Modal
+      <BottomSheet
         visible={isOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsOpen(false)}
-        statusBarTranslucent
+        onClose={() => setIsOpen(false)}
+        title="Select Language"
+        icon={<Globe size={18} color={colors.accent} strokeWidth={2} />}
       >
-        <TouchableOpacity
-          // Not a screen-reader target: it wraps the sheet, and an accessible
-          // parent would hide every option inside it. Cancel / back close it.
-          accessible={false}
-          activeOpacity={1}
-          onPress={() => setIsOpen(false)}
-          style={[styles.backdrop, { backgroundColor: colors.overlay }]}
-        >
-          <TouchableOpacity
-            accessible={false}
-            accessibilityViewIsModal
-            activeOpacity={1}
-            onPress={() => {}}
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: colors.surfaceElevated,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <View style={styles.sheetHeader}>
-              <Globe size={18} color={colors.accent} strokeWidth={2} />
-              <Text
+        <FlatList
+          data={languages}
+          keyExtractor={(item) => item.code}
+          style={styles.list}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => {
+            const isSelected = item.code === selectedLanguage;
+            return (
+              <TouchableOpacity
+                accessibilityRole="radio"
+                accessibilityLabel={item.name}
+                accessibilityState={{ checked: isSelected, selected: isSelected }}
+                onPress={() => handleSelect(item.code)}
                 style={[
-                  styles.sheetTitle,
-                  { color: colors.textPrimary, fontFamily: layout.font.displaySemiBold },
+                  styles.langRow,
+                  {
+                    backgroundColor: isSelected
+                      ? colors.accent
+                      : colors.surface,
+                    borderColor: isSelected
+                      ? colors.accent
+                      : colors.border,
+                  },
                 ]}
               >
-                Select Language
-              </Text>
-            </View>
-
-            {unavailableMsg ? (
-              <View
-                style={[styles.warning, { backgroundColor: colors.accentSoft }]}
-              >
-                <AlertCircle size={14} color={colors.accent} strokeWidth={2} />
                 <Text
                   style={[
-                    styles.warningText,
-                    { color: colors.accent, fontFamily: layout.font.body },
+                    styles.langText,
+                    {
+                      color: isSelected
+                        ? colors.textOnAccent
+                        : colors.textPrimary,
+                      fontFamily: isSelected
+                        ? layout.font.displaySemiBold
+                        : layout.font.body,
+                    },
                   ]}
                 >
-                  {unavailableMsg}
+                  {item.name}
                 </Text>
-              </View>
-            ) : null}
-
-            <FlatList
-              data={languages}
-              keyExtractor={(item) => item.code}
-              showsVerticalScrollIndicator={false}
-              renderItem={({ item }) => {
-                const isSelected = item.code === selectedLanguage;
-                return (
-                  <TouchableOpacity
-                    accessibilityRole="radio"
-                    accessibilityLabel={item.name}
-                    accessibilityState={{ checked: isSelected, selected: isSelected }}
-                    onPress={() => handleSelect(item.code)}
+                {isSelected ? (
+                  <View
                     style={[
-                      styles.langRow,
-                      {
-                        backgroundColor: isSelected
-                          ? colors.accent
-                          : colors.surface,
-                        borderColor: isSelected
-                          ? colors.accent
-                          : colors.border,
-                      },
+                      styles.activeDot,
+                      { backgroundColor: colors.textOnAccent, opacity: 0.85 },
                     ]}
-                  >
-                    <Text
-                      style={[
-                        styles.langText,
-                        {
-                          color: isSelected
-                            ? colors.textOnAccent
-                            : colors.textPrimary,
-                          fontFamily: isSelected
-                            ? layout.font.displaySemiBold
-                            : layout.font.body,
-                        },
-                      ]}
-                    >
-                      {item.name}
-                    </Text>
-                    {isSelected ? (
-                      <View
-                        style={[
-                          styles.activeDot,
-                          { backgroundColor: colors.textOnAccent, opacity: 0.85 },
-                        ]}
-                      />
-                    ) : null}
-                  </TouchableOpacity>
-                );
-              }}
-            />
+                  />
+                ) : null}
+              </TouchableOpacity>
+            );
+          }}
+        />
 
-            {/* These are the tracks this video actually has, fetched per video.
-                The old note promised a fallback to English, which was really
-                describing the bug where the selected language was ignored. */}
-            <Text style={[styles.note, { color: colors.textMuted, fontFamily: layout.font.body }]}>
-              Caption tracks available for this video.
-            </Text>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+        {/* These are the tracks this video actually has, fetched per video.
+            The old note promised a fallback to English, which was really
+            describing the bug where the selected language was ignored. */}
+        <Text style={[styles.note, { color: colors.textMuted, fontFamily: layout.font.body }]}>
+          Caption tracks available for this video.
+        </Text>
+      </BottomSheet>
     </>
   );
 }
@@ -203,40 +150,9 @@ const styles = StyleSheet.create({
   triggerText: {
     fontSize: 13,
   },
-  backdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  sheet: {
-    width: '100%',
-    maxWidth: 360,
-    maxHeight: 480,
-    borderRadius: 20,
-    borderWidth: 1,
-    padding: 20,
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 16,
-  },
-  sheetTitle: {
-    fontSize: 17,
-  },
-  warning: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    padding: 10,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  warningText: {
-    fontSize: 12,
-    flex: 1,
+  // Shrinks to fit the sheet on short screens instead of pushing Cancel off.
+  list: {
+    flexShrink: 1,
   },
   langRow: {
     flexDirection: 'row',
@@ -259,7 +175,6 @@ const styles = StyleSheet.create({
   note: {
     fontSize: 11,
     textAlign: 'center',
-    marginTop: 12,
     lineHeight: 16,
   },
 });

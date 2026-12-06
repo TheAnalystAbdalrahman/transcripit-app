@@ -5,7 +5,6 @@ import {
   Share,
   InteractionManager,
   StyleSheet,
-  Modal,
   Alert,
   ActivityIndicator,
   Pressable,
@@ -45,6 +44,7 @@ import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
 import { OfflineBanner } from '@src/components/ui/OfflineBanner';
 import { Toast, useToast } from '@src/components/ui/Toast';
+import { BottomSheet } from '@src/components/ui/BottomSheet';
 import { useAnnounce } from '@src/hooks/useAnnounce';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
@@ -538,117 +538,74 @@ export function TranscriptScreen() {
         </View>
       ) : null}
 
-      <View
-        style={[styles.miniPlayerDock, { paddingBottom: insets.bottom }]}
-        pointerEvents="box-none"
-      >
-      </View>
-
-      <Modal
+      <BottomSheet
         visible={exportMenuOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setExportMenuOpen(false)}
+        onClose={() => setExportMenuOpen(false)}
+        title="Export Transcript"
       >
         <TouchableOpacity
-          // Not a screen-reader target: it wraps the sheet, and an accessible
-          // parent would hide every option inside it. Cancel / back close it.
-          accessible={false}
-          activeOpacity={1}
-          onPress={() => setExportMenuOpen(false)}
-          style={styles.exportBackdrop}
+          accessibilityRole="button"
+          onPress={() => void handleExport('txt')}
+          style={[
+            styles.exportOption,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
         >
-          <TouchableOpacity
-            accessible={false}
-            accessibilityViewIsModal
-            activeOpacity={1}
-            onPress={() => {}}
-            style={[
-              styles.exportSheet,
-              { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
-            ]}
-          >
-            <View style={[styles.exportHandle, { backgroundColor: colors.border }]} />
-
-            <Text style={[styles.exportTitle, { color: colors.textPrimary }]}>
-              Export Transcript
+          <View style={[styles.exportIconWrap, { backgroundColor: colors.accentSoft }]}>
+            <FileText size={20} color={colors.accent} strokeWidth={1.8} />
+          </View>
+          <View style={styles.exportOptionText}>
+            <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+              Plain Text (.txt)
             </Text>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => void handleExport('txt')}
-              style={[
-                styles.exportOption,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <View style={[styles.exportIconWrap, { backgroundColor: colors.accentSoft }]}>
-                <FileText size={20} color={colors.accent} strokeWidth={1.8} />
-              </View>
-              <View style={styles.exportOptionText}>
-                <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
-                  Plain Text (.txt)
-                </Text>
-                <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
-                  Simple text with timestamps
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => void handleExport('srt')}
-              style={[
-                styles.exportOption,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <View style={[styles.exportIconWrap, { backgroundColor: colors.timestampBg }]}>
-                <Subtitles size={20} color={colors.timestamp} strokeWidth={1.8} />
-              </View>
-              <View style={styles.exportOptionText}>
-                <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
-                  Subtitle File (.srt)
-                </Text>
-                <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
-                  Compatible with video players
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => void handleExport('pdf')}
-              style={[
-                styles.exportOption,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <View style={[styles.exportIconWrap, { backgroundColor: colors.successSoft }]}>
-                <File size={20} color={colors.success} strokeWidth={1.8} />
-              </View>
-              <View style={styles.exportOptionText}>
-                <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
-                  PDF Document (.pdf)
-                </Text>
-                <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
-                  Formatted, shareable document
-                </Text>
-              </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setExportMenuOpen(false)}
-              style={[styles.exportCancel, { borderColor: colors.border }]}
-            >
-              <Text style={[styles.exportCancelText, { color: colors.textSecondary }]}>
-                Cancel
-              </Text>
-            </TouchableOpacity>
-          </TouchableOpacity>
+            <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+              Simple text with timestamps
+            </Text>
+          </View>
         </TouchableOpacity>
-      </Modal>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => void handleExport('srt')}
+          style={[
+            styles.exportOption,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={[styles.exportIconWrap, { backgroundColor: colors.timestampBg }]}>
+            <Subtitles size={20} color={colors.timestamp} strokeWidth={1.8} />
+          </View>
+          <View style={styles.exportOptionText}>
+            <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+              Subtitle File (.srt)
+            </Text>
+            <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+              Compatible with video players
+            </Text>
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => void handleExport('pdf')}
+          style={[
+            styles.exportOption,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={[styles.exportIconWrap, { backgroundColor: colors.successSoft }]}>
+            <File size={20} color={colors.success} strokeWidth={1.8} />
+          </View>
+          <View style={styles.exportOptionText}>
+            <Text style={[styles.exportOptionTitle, { color: colors.textPrimary }]}>
+              PDF Document (.pdf)
+            </Text>
+            <Text style={[styles.exportOptionSub, { color: colors.textSecondary }]}>
+              Formatted, shareable document
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </BottomSheet>
 
       <Toast message={toast.message} bottomOffset={insets.bottom} />
     </Animated.View>
@@ -657,13 +614,6 @@ export function TranscriptScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  miniPlayerDock: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 20,
-  },
   flex: { flex: 1 },
   topBar: {
     flexDirection: 'row',
@@ -777,32 +727,6 @@ const styles = StyleSheet.create({
   },
   listWrap: { flex: 1 },
   sheet: { flex: 1 },
-  exportBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    justifyContent: 'flex-end',
-  },
-  exportSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    padding: 24,
-    paddingBottom: 40,
-    gap: 12,
-  },
-  exportHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: 8,
-  },
-  exportTitle: {
-    fontSize: 18,
-    fontFamily: layout.font.displaySemiBold,
-    marginBottom: 8,
-  },
   exportOption: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -829,16 +753,5 @@ const styles = StyleSheet.create({
   exportOptionSub: {
     fontSize: 12,
     fontFamily: layout.font.body,
-  },
-  exportCancel: {
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: 14,
-    borderWidth: 1,
-    marginTop: 4,
-  },
-  exportCancelText: {
-    fontSize: 15,
-    fontFamily: layout.font.bodyMedium,
   },
 });
