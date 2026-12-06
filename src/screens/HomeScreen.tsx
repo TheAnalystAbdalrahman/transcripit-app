@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     marginBottom: layout.spacing.xl,
   },
   section: {
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 2,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,

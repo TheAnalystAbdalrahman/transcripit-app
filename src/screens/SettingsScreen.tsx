@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     marginBottom: layout.spacing.sm,
   },
   sectionFirst: {
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   section: {
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     fontFamily: layout.font.bodyMedium,
