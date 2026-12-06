@@ -20,16 +20,35 @@ function parseSegments(data: unknown): TranscriptSegment[] | null {
   }));
 }
 
-function messageForStatus(status: number): string | null {
+/**
+ * Quota denials for signed-in users. The server's message says how much of the
+ * monthly allowance is used and when it resets, which generic copy would hide.
+ */
+const QUOTA_CODES = new Set(['QUOTA_EXCEEDED', 'ENTITLEMENT_EXPIRED', 'NO_ENTITLEMENT']);
+
+/** Plain-language copy for a failed translate response; never shows a status code. */
+export function translationErrorMessage(status: number, body: unknown): string {
+  const { error: code, message } =
+    typeof body === 'object' && body !== null
+      ? (body as { error?: unknown; message?: unknown })
+      : {};
+
+  if (typeof code === 'string' && QUOTA_CODES.has(code) && typeof message === 'string') {
+    return message;
+  }
+  if (code === 'TRANSLATE_TIMEOUT' || status === 504) {
+    return 'Translation took too long. Please try again.';
+  }
   switch (status) {
     case 400:
       return 'Invalid translation request. Check your languages and try again.';
     case 429:
-      return 'Too many translation requests. Please wait and try again.';
+      return 'Too many translation requests. Please wait a minute and try again.';
+    case 502:
     case 503:
       return 'Translation is temporarily unavailable. Please try again later.';
     default:
-      return null;
+      return 'Translation failed. Please try again.';
   }
 }
 
@@ -105,15 +124,7 @@ export function useTranslation(): UseTranslationReturn {
 
         const data: unknown = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const specific = messageForStatus(res.status);
-          const fallback =
-            typeof data === 'object' &&
-            data !== null &&
-            'message' in data &&
-            typeof (data as { message: unknown }).message === 'string'
-              ? (data as { message: string }).message
-              : `Translation failed (${res.status})`;
-          setTranslationError(specific ?? fallback);
+          setTranslationError(translationErrorMessage(res.status, data));
           return;
         }
 
