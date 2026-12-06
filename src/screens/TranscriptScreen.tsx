@@ -362,16 +362,16 @@ export function TranscriptScreen() {
               style={[
                 styles.translationErrorBanner,
                 {
-                  backgroundColor: colors.accentSoft,
+                  backgroundColor: colors.errorSoft,
                   borderBottomColor: colors.border,
                 },
               ]}
             >
-              <AlertCircle size={16} color={colors.accent} strokeWidth={2} />
+              <AlertCircle size={16} color={colors.error} strokeWidth={2} />
               <Text
                 style={[
                   styles.translationErrorText,
-                  { color: colors.accent, fontFamily: layout.font.body },
+                  { color: colors.error, fontFamily: layout.font.body },
                 ]}
               >
                 {translationError}
@@ -515,7 +515,7 @@ export function TranscriptScreen() {
                 { backgroundColor: colors.surface, borderColor: colors.border },
               ]}
             >
-              <View style={[styles.exportIconWrap, { backgroundColor: '#22C55E15' }]}>
+              <View style={[styles.exportIconWrap, { backgroundColor: colors.successSoft }]}>
                 <File size={20} color={colors.success} strokeWidth={1.8} />
               </View>
               <View style={styles.exportOptionText}>

@@ -27,7 +27,7 @@ export function VideoPlayer({
   );
 
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.wrap, { backgroundColor: colors.media }]}>
       {!isReady && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color={colors.accent} />
@@ -52,7 +52,6 @@ const styles = StyleSheet.create({
   wrap: {
     width: '100%',
     aspectRatio: 16 / 9,
-    backgroundColor: '#000000',
   },
   // Sits above the iframe until the player reports playing/paused. Kept absolute
   // so it does not affect the wrapper's aspect-ratio layout.
