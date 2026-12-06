@@ -64,7 +64,6 @@ export function TranscriptView({
             active={active}
             rowBg={rowBg}
             colors={colors}
-            isDark={isDark}
             onPress={() => onSegmentPress(item.start)}
           />
         );
@@ -84,7 +83,6 @@ function SegmentRow({
   active,
   rowBg,
   colors,
-  isDark,
   onPress,
 }: {
   text: string;
@@ -92,7 +90,6 @@ function SegmentRow({
   active: boolean;
   rowBg: string;
   colors: ThemeColors;
-  isDark: boolean;
   onPress: () => void;
 }) {
   return (
@@ -104,10 +101,12 @@ function SegmentRow({
       style={[
         styles.row,
         {
-          backgroundColor:
-            isDark && active ? colors.accentSoft : rowBg,
-          borderLeftWidth: active ? 4 : 0,
-          borderLeftColor: active ? colors.accent : 'transparent',
+          // Visible in both themes; light rows are white, so the old dark-only
+          // wash left just the border to mark the current line.
+          backgroundColor: active ? colors.activeLine : rowBg,
+          // Start edge, so the marker sits on the reading side in RTL layouts.
+          borderStartWidth: active ? 4 : 0,
+          borderStartColor: active ? colors.accent : 'transparent',
         },
       ]}
     >
@@ -135,11 +134,12 @@ const styles = StyleSheet.create({
     gap: layout.spacing.sm,
     alignItems: 'flex-start',
   },
+  // Reading text in Inter at a comfortable size; mono stays for timestamps.
   segmentText: {
     flex: 1,
-    fontSize: 13,
-    lineHeight: 20,
-    fontFamily: layout.font.mono,
+    fontSize: 16,
+    lineHeight: 25,
+    fontFamily: layout.font.body,
   },
   empty: {
     padding: layout.spacing.xl,
