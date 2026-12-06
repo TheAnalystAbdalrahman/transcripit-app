@@ -7,7 +7,6 @@ import {
   Modal,
   Alert,
   StyleSheet,
-  Linking,
   Pressable,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,11 +21,11 @@ import {
   Sun,
   Globe,
   Trash2,
-  Star,
   ChevronRight,
   Smartphone as SmartphoneIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import Constants from 'expo-constants';
 import { layout } from '@src/theme';
 import { useTheme } from '@src/theme/ThemeContext';
 import type { ThemePreference } from '@src/theme/tokens';
@@ -41,6 +40,8 @@ import { useHistoryStore } from '@/stores/useHistoryStore';
 
 const ICON = 22;
 const STROKE = 1.8;
+/** From app.json via expo-constants, so it cannot drift from the build. */
+const APP_VERSION = Constants.expoConfig?.version ? `v${Constants.expoConfig.version}` : '';
 
 // A globally-chosen caption language can only ever be a preference: captions
 // exist per video. fetchYouTubeTranscript falls back to the video's own default
@@ -239,29 +240,16 @@ export function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.textMuted }]}>About</Text>
         <Card style={styles.card}>
-          <View
-            style={[
-              styles.row,
-              { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
-            ]}
-          >
+          {/* A "Rate this app" row belongs here once there is a store listing,
+              using the native review prompt rather than a web link. */}
+          <View style={styles.row}>
             <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>
               TranscripIt
             </Text>
             <Text style={[styles.rowValue, { color: colors.textSecondary }]}>
-              v1.0.0
+              {APP_VERSION}
             </Text>
           </View>
-          <TouchableOpacity
-            style={styles.row}
-            onPress={() => Linking.openURL('https://example.com/rate')}
-          >
-            <Star size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
-            <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>
-              Rate this app
-            </Text>
-            <ChevronRight size={ICON} color={colors.textMuted} strokeWidth={STROKE} />
-          </TouchableOpacity>
         </Card>
       </ScrollView>
 
