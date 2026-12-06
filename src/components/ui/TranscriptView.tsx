@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 import * as Haptics from 'expo-haptics';
@@ -33,6 +34,11 @@ export function TranscriptView({
   filteredSegments,
 }: Props) {
   const { colors, isDark } = useTheme();
+  // Filtered rows are the same objects as in `segments`, so identity maps a row
+  // back to its playback index in O(1). The old per-row findIndex on start+text
+  // was O(n) per row on every render, and confused repeated lines.
+  const indexOf = useMemo(() => new Map(segments.map((s, i) => [s, i])), [segments]);
+  const extended = useMemo(() => shouldUseExtendedTimestamps(durationLabel), [durationLabel]);
 
   return (
     <FlashList
@@ -43,11 +49,7 @@ export function TranscriptView({
       extraData={{ activeIndex, searchQuery, isDark }}
       keyExtractor={(item, index) => `${item.start}-${index}`}
       renderItem={({ item, index }) => {
-        const actualIndex = segments.findIndex(
-          (s) => s.start === item.start && s.text === item.text
-        );
-        const active = actualIndex === activeIndex;
-        const extended = shouldUseExtendedTimestamps(durationLabel);
+        const active = indexOf.get(item) === activeIndex;
         const time = formatSegmentTimestamp(item.start, extended);
         const rowBg = !isDark
           ? index % 2 === 0
