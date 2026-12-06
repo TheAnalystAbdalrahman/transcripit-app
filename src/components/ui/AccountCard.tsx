@@ -28,7 +28,7 @@ export function AccountCard() {
 
   const confirmSignOut = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    Alert.alert('Sign out', 'Your saved transcripts stay in your account.', [
+    Alert.alert('Sign out', 'Everything keeps working without an account. Translations go back to the shared limit.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Sign out',
@@ -61,7 +61,7 @@ export function AccountCard() {
           <View style={styles.grow}>
             <Text style={[styles.label, { color: colors.textPrimary }]}>Sign in</Text>
             <Text style={[styles.muted, { color: colors.textMuted }]}>
-              Sync history and save transcripts across devices
+              Get your own monthly translation allowance
             </Text>
           </View>
         </Pressable>

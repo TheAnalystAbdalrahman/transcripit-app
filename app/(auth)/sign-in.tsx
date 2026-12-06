@@ -13,7 +13,7 @@ export default function SignInScreen() {
   return (
     <AuthForm
       title="Welcome back"
-      subtitle="Sign in to sync your history and save transcripts across devices."
+      subtitle="Sign in for your own monthly translation allowance. Everything else works without an account."
       submitLabel="Sign in"
       fields={['email', 'password']}
       onSubmit={signIn}

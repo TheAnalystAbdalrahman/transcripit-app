@@ -13,7 +13,7 @@ export default function SignUpScreen() {
   return (
     <AuthForm
       title="Create an account"
-      subtitle="Keep your history and saved transcripts on every device you use."
+      subtitle="An account gives you your own monthly translation allowance. Your history stays on this device."
       submitLabel="Create account"
       fields={['email', 'password']}
       onSubmit={signUp}
