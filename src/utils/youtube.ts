@@ -133,15 +133,48 @@ export async function fetchYouTubeTranscript(
   }
 }
 
+/**
+ * A failed transcript request, carrying the API's status and error code. Its
+ * message is plain language for the error screen: never raw JSON or a bare
+ * HTTP status.
+ */
+export class TranscriptLoadError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | undefined
+  ) {
+    super(friendlyTranscriptError(status, code));
+    this.name = 'TranscriptLoadError';
+  }
+}
+
+function friendlyTranscriptError(status: number, code: string | undefined): string {
+  switch (code) {
+    case 'TRANSCRIPT_NOT_AVAILABLE':
+      return "This video has no captions we can read. Try another video.";
+    case 'VIDEO_UNAVAILABLE':
+      return 'This video is private, removed or unavailable.';
+    case 'INVALID_VIDEO_ID':
+    case 'VALIDATION_ERROR':
+      return "That doesn't look like a YouTube video link.";
+    case 'RATE_LIMIT_EXCEEDED':
+    case 'UPSTREAM_RATE_LIMITED':
+      return 'Too many requests right now. Please wait a minute and try again.';
+    case 'UPSTREAM_TIMEOUT':
+      return 'YouTube took too long to respond. Please try again.';
+  }
+  if (status === 404) return "This video has no captions we can read. Try another video.";
+  if (status === 429) return 'Too many requests right now. Please wait a minute and try again.';
+  return "Something went wrong loading this transcript. Please try again.";
+}
+
 /** True when the failure is specifically "this video has no captions in that language". */
 function isLanguageUnavailable(err: unknown): boolean {
-  if (!(err instanceof Error)) return false;
-  return (
-    /TRANSCRIPT_NOT_AVAILABLE/i.test(err.message) ||
-    /no captions available/i.test(err.message) ||
-    /language code may be wrong/i.test(err.message) ||
-    /Server error 404/i.test(err.message)
-  );
+  if (err instanceof TranscriptLoadError) {
+    return err.code === 'TRANSCRIPT_NOT_AVAILABLE' || (err.code === undefined && err.status === 404);
+  }
+  // An empty track list (thrown below as "No captions available").
+  return err instanceof Error && /no captions available/i.test(err.message);
 }
 
 async function fetchTranscriptOnce(
@@ -168,8 +201,9 @@ async function fetchTranscriptOnce(
     clearTimeout(timeoutId);
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Server error ${response.status}: ${errorText}`);
+      const envelope = (await response.json().catch(() => null)) as { error?: unknown } | null;
+      const code = typeof envelope?.error === 'string' ? envelope.error : undefined;
+      throw new TranscriptLoadError(response.status, code);
     }
 
     const body = (await response.json()) as {
@@ -218,7 +252,7 @@ async function fetchTranscriptOnce(
       'name' in err &&
       (err as { name?: string }).name === 'AbortError'
     ) {
-      throw new Error('Request timed out. Check your connection.');
+      throw new Error('The request timed out. Check your connection and try again.');
     }
     throw err;
   }
