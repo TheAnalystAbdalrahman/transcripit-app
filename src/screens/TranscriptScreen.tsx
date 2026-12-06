@@ -25,6 +25,7 @@ import {
   File,
   X,
   AlertCircle,
+  LocateFixed,
 } from 'lucide-react-native';
 import * as ExpoClipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -181,8 +182,26 @@ export function TranscriptScreen() {
     return filteredSegments.indexOf(active);
   }, [transcript, activeSegmentIndex, filteredSegments, searchQuery, displaySegments]);
 
+  // Following the active line stops while the reader scrolls by hand, so
+  // playback doesn't yank them back mid-read; the pill or a line tap resumes it.
+  const [following, setFollowing] = useState(true);
+  const pauseFollowing = useCallback(() => setFollowing(false), []);
+  const resumeFollowing = useCallback(() => setFollowing(true), []);
+
   useEffect(() => {
-    if (scrollToListIndex < 0 || !flashListRef.current) return;
+    setFollowing(true);
+  }, [transcript?.videoId]);
+
+  const handleLinePress = useCallback(
+    (start: number) => {
+      setFollowing(true);
+      handleSegmentPress(start);
+    },
+    [handleSegmentPress]
+  );
+
+  useEffect(() => {
+    if (!following || scrollToListIndex < 0 || !flashListRef.current) return;
     const task = InteractionManager.runAfterInteractions(() => {
       requestAnimationFrame(() => {
         try {
@@ -197,7 +216,7 @@ export function TranscriptScreen() {
       });
     });
     return () => task.cancel();
-  }, [scrollToListIndex]);
+  }, [following, scrollToListIndex]);
 
   const handleCopyAll = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -486,12 +505,32 @@ export function TranscriptScreen() {
             <TranscriptView
               segments={displaySegments}
               activeIndex={activeSegmentIndex}
-              onSegmentPress={handleSegmentPress}
+              onSegmentPress={handleLinePress}
               durationLabel={transcript.duration}
               listRef={flashListRef}
               searchQuery={searchQuery}
               filteredSegments={filteredSegments}
+              onUserScroll={pauseFollowing}
             />
+            {!following && scrollToListIndex >= 0 ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Back to current line"
+                accessibilityHint="Scrolls to the line being spoken and keeps following playback"
+                onPress={resumeFollowing}
+                style={[styles.followPill, { backgroundColor: colors.accent }]}
+              >
+                <LocateFixed size={16} color={colors.textOnAccent} strokeWidth={2.2} />
+                <Text
+                  style={[
+                    styles.followPillText,
+                    { color: colors.textOnAccent, fontFamily: layout.font.bodySemiBold },
+                  ]}
+                >
+                  Back to current line
+                </Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -688,6 +727,20 @@ const styles = StyleSheet.create({
   // renders nothing when online, so this collapses to zero height.
   offlineSlot: {
     paddingHorizontal: layout.spacing.md,
+  },
+  followPill: {
+    position: 'absolute',
+    bottom: layout.spacing.md,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: layout.spacing.xs + 2,
+    minHeight: 44,
+    paddingHorizontal: layout.spacing.md,
+    borderRadius: layout.radius.full,
+  },
+  followPillText: {
+    fontSize: 14,
   },
   translationErrorBanner: {
     flexDirection: 'row',
