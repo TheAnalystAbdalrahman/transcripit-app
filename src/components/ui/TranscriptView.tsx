@@ -21,6 +21,8 @@ interface Props {
   listRef: React.RefObject<FlashListRef<TranscriptSegment> | null>;
   searchQuery: string;
   filteredSegments: TranscriptSegment[];
+  /** Called when the reader starts dragging the list by hand. */
+  onUserScroll?: () => void;
 }
 
 export function TranscriptView({
@@ -31,6 +33,7 @@ export function TranscriptView({
   listRef,
   searchQuery,
   filteredSegments,
+  onUserScroll,
 }: Props) {
   const { colors, isDark } = useTheme();
 
@@ -39,6 +42,7 @@ export function TranscriptView({
       ref={listRef}
       style={{ flex: 1 }}
       data={filteredSegments}
+      onScrollBeginDrag={onUserScroll}
       drawDistance={500}
       extraData={{ activeIndex, searchQuery, isDark }}
       keyExtractor={(item, index) => `${item.start}-${index}`}
