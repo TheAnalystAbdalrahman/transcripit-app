@@ -100,6 +100,9 @@ function ThemeToggle() {
         return (
           <Pressable
             key={value}
+            accessibilityRole="radio"
+            accessibilityLabel={`${label} theme`}
+            accessibilityState={{ checked: isActive, selected: isActive }}
             onPress={() => {
               if (!isActive) {
                 Haptics.selectionAsync();
@@ -204,6 +207,9 @@ export function SettingsScreen() {
         <Card style={styles.card}>
           <Animated.View entering={FadeInRight.delay(80)}>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Preferred captions, ${selectedLangName}`}
+              accessibilityHint="Opens the list of caption languages"
               style={styles.row}
               onPress={() => setShowLang(true)}
               activeOpacity={0.85}
@@ -222,7 +228,7 @@ export function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.textMuted }]}>Data</Text>
         <Card style={styles.card}>
-          <TouchableOpacity style={styles.row} onPress={handleClear}>
+          <TouchableOpacity accessibilityRole="button" style={styles.row} onPress={handleClear}>
             <Trash2 size={ICON} color={colors.accent} strokeWidth={STROKE} />
             <Text style={[styles.destructive, { color: colors.accent }]}>
               Clear History
@@ -267,6 +273,9 @@ export function SettingsScreen() {
 
       <Modal visible={showLang} transparent animationType="fade">
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           style={[styles.modalBg, { backgroundColor: colors.overlay }]}
           activeOpacity={1}
           onPress={() => setShowLang(false)}
@@ -277,6 +286,9 @@ export function SettingsScreen() {
             </Text>
             {languages.map((lang) => (
               <TouchableOpacity
+                accessibilityRole="radio"
+                accessibilityLabel={lang.name}
+                accessibilityState={{ checked: lang.code === defaultLanguage }}
                 key={lang.code}
                 style={styles.langRow}
                 onPress={async () => {

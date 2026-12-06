@@ -106,11 +106,16 @@ export function TranslateButton({
         onRequestClose={() => setSheetOpen(false)}
       >
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           activeOpacity={1}
           onPress={() => setSheetOpen(false)}
           style={[styles.sheetBackdrop, { backgroundColor: colors.overlay }]}
         >
           <TouchableOpacity
+            accessible={false}
+            accessibilityViewIsModal
             activeOpacity={1}
             onPress={() => {}}
             style={[
@@ -136,6 +141,8 @@ export function TranslateButton({
               <View style={styles.quickRow}>
                 {quickPicks.map((lang) => (
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Translate to ${lang.name}`}
                     key={lang.code}
                     onPress={() => handleSelect(lang.code)}
                     style={[
@@ -166,6 +173,8 @@ export function TranslateButton({
               showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`Translate to ${item.name}`}
                   onPress={() => handleSelect(item.code)}
                   style={[
                     styles.langRow,
@@ -193,6 +202,7 @@ export function TranslateButton({
             />
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => setSheetOpen(false)}
               style={[styles.sheetCancel, { borderColor: colors.border }]}
             >

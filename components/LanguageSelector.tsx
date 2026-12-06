@@ -43,6 +43,9 @@ export function LanguageSelector({
   return (
     <>
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={`Caption language, ${selectedLang?.name ?? selectedLanguage}`}
+        accessibilityHint="Choose another caption track"
         onPress={() => {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           setIsOpen(true);
@@ -72,11 +75,16 @@ export function LanguageSelector({
         statusBarTranslucent
       >
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           activeOpacity={1}
           onPress={() => setIsOpen(false)}
           style={[styles.backdrop, { backgroundColor: colors.overlay }]}
         >
           <TouchableOpacity
+            accessible={false}
+            accessibilityViewIsModal
             activeOpacity={1}
             onPress={() => {}}
             style={[
@@ -123,6 +131,9 @@ export function LanguageSelector({
                 const isSelected = item.code === selectedLanguage;
                 return (
                   <TouchableOpacity
+                    accessibilityRole="radio"
+                    accessibilityLabel={item.name}
+                    accessibilityState={{ checked: isSelected, selected: isSelected }}
                     onPress={() => handleSelect(item.code)}
                     style={[
                       styles.langRow,
@@ -184,6 +195,8 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 7,
+    // 44 pt hit area (Apple HIG / WCAG 2.5.8 target size).
+    minHeight: 44,
     borderRadius: 8,
     borderWidth: 1,
   },

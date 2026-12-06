@@ -59,7 +59,13 @@ export function Button({
   };
 
   return (
-    <Pressable onPress={handlePress} disabled={disabled || state === 'loading'}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled || state === 'loading', busy: state === 'loading' }}
+      onPress={handlePress}
+      disabled={disabled || state === 'loading'}
+    >
       <Animated.View
         style={[
           styles.btn,

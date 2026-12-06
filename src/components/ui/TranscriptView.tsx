@@ -97,6 +97,10 @@ function SegmentRow({
 }) {
   return (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${time}, ${text}`}
+      accessibilityHint="Plays the video from this line"
+      accessibilityState={{ selected: active }}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         onPress();

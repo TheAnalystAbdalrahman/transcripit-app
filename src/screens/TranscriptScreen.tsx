@@ -257,6 +257,8 @@ export function TranscriptScreen() {
         ]}
       >
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             router.back();
@@ -304,19 +306,32 @@ export function TranscriptScreen() {
               },
             ]}
           >
-            <TouchableOpacity onPress={handleCopyAll} style={styles.actionBtn}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Copy transcript"
+              onPress={handleCopyAll}
+              style={styles.actionBtn}
+            >
               <Copy size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
               <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
                 Copy
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleShare} style={styles.actionBtn}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Share transcript"
+              onPress={handleShare}
+              style={styles.actionBtn}
+            >
               <Share2 size={ICON} color={colors.textSecondary} strokeWidth={STROKE} />
               <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>
                 Share
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Export transcript"
+              accessibilityState={{ disabled: exporting, busy: exporting }}
               onPress={() => setExportMenuOpen(true)}
               style={styles.actionBtn}
               disabled={exporting}
@@ -377,6 +392,7 @@ export function TranscriptScreen() {
                 {translationError}
               </Text>
               <Pressable
+                accessibilityRole="button"
                 onPress={() => clearTranslationError()}
                 hitSlop={12}
                 accessibilityLabel="Dismiss translation error"
@@ -409,7 +425,10 @@ export function TranscriptScreen() {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   showOriginal();
                 }}
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="Show original transcript"
+                // 44 pt tall hit area around the 13 pt link.
+                hitSlop={{ top: 14, bottom: 14, left: 8, right: 12 }}
               >
                 <Text
                   style={[
@@ -450,11 +469,16 @@ export function TranscriptScreen() {
         onRequestClose={() => setExportMenuOpen(false)}
       >
         <TouchableOpacity
+          // Not a screen-reader target: it wraps the sheet, and an accessible
+          // parent would hide every option inside it. Cancel / back close it.
+          accessible={false}
           activeOpacity={1}
           onPress={() => setExportMenuOpen(false)}
           style={styles.exportBackdrop}
         >
           <TouchableOpacity
+            accessible={false}
+            accessibilityViewIsModal
             activeOpacity={1}
             onPress={() => {}}
             style={[
@@ -469,6 +493,7 @@ export function TranscriptScreen() {
             </Text>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('txt')}
               style={[
                 styles.exportOption,
@@ -489,6 +514,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('srt')}
               style={[
                 styles.exportOption,
@@ -509,6 +535,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => void handleExport('pdf')}
               style={[
                 styles.exportOption,
@@ -529,6 +556,7 @@ export function TranscriptScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity
+              accessibilityRole="button"
               onPress={() => setExportMenuOpen(false)}
               style={[styles.exportCancel, { borderColor: colors.border }]}
             >
