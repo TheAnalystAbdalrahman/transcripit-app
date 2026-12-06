@@ -12,6 +12,8 @@ export const tokens = {
       accentHover: '#B91C1C',
       accentSoft: '#DC262618',
       accentGlow: '#DC262640',
+      /** Wash behind the transcript line being spoken. */
+      activeLine: '#DC262624',
 
       timestamp: '#38BDF8',
       timestampBg: '#38BDF815',
@@ -57,6 +59,7 @@ export const tokens = {
       accentHover: '#B91C1C',
       accentSoft: '#DC262610',
       accentGlow: '#DC262625',
+      activeLine: '#DC26261A',
 
       timestamp: '#0284C7',
       timestampBg: '#E0F2FE',
