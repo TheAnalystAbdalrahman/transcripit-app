@@ -16,10 +16,8 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.transcripit.app",
-      "infoPlist": {
-        "NSAppTransportSecurity": {
-          "NSAllowsArbitraryLoads": true
-        }
+      "config": {
+        "usesNonExemptEncryption": false
       }
     },
     "android": {
@@ -38,14 +36,6 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "usesCleartextTraffic": true
-          }
-        }
-      ],
       "expo-secure-store"
     ],
     "experiments": {
