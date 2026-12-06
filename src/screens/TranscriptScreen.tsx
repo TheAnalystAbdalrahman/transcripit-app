@@ -43,6 +43,8 @@ import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { VideoMetadataSkeleton } from '@/components/VideoMetadataSkeleton';
 import { TranscriptView } from '@src/components/ui/TranscriptView';
 import { OfflineBanner } from '@src/components/ui/OfflineBanner';
+import { Toast, useToast } from '@src/components/ui/Toast';
+import { useAnnounce } from '@src/hooks/useAnnounce';
 import { buildYouTubeUrl } from '@src/utils/youtube';
 import { exportAsTxt, exportAsSrt, exportAsPdf } from '@src/utils/export';
 import type { TranscriptSegment as TranscriptSegmentType, VideoTranscript } from '@/types';
@@ -89,6 +91,11 @@ export function TranscriptScreen() {
     clearError: clearTranslationError,
     resetTranslation,
   } = useTranslation();
+
+  // Errors appear in place without moving focus; read them out.
+  useAnnounce(error);
+  useAnnounce(translationError);
+  const toast = useToast();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -198,6 +205,7 @@ export function TranscriptScreen() {
       const text = displaySegments.map((s) => s.text).join('\n');
       await ExpoClipboard.setStringAsync(text);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      toast.show('Transcript copied');
     }
   };
 
@@ -599,6 +607,8 @@ export function TranscriptScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
+
+      <Toast message={toast.message} bottomOffset={insets.bottom} />
     </Animated.View>
   );
 }
