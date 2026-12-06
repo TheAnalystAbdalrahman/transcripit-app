@@ -1,5 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Swipeable } from 'react-native-gesture-handler';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, {
   FadeInUp,
   useAnimatedStyle,
@@ -47,13 +47,16 @@ export function VideoCard({
 
   const renderRight = () => (
     <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Remove ${item.title} from recent videos`}
       onPress={() => {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         onDelete();
       }}
       style={[
         styles.trashWrap,
-        { backgroundColor: colors.accent },
+        // Danger colour, not the brand accent: this removes something.
+        { backgroundColor: colors.error },
         embedded && { marginBottom: 0 },
       ]}
     >
@@ -63,8 +66,21 @@ export function VideoCard({
 
   return (
     <Animated.View entering={FadeInUp.delay(index * 60).springify()}>
-      <Swipeable renderRightActions={renderRight} overshootRight={false}>
+      <ReanimatedSwipeable renderRightActions={renderRight} overshootRight={false}>
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${item.title}, ${formatTimeAgo(item.timestamp)}`}
+          accessibilityHint="Opens the transcript"
+          // Swiping is not available to screen-reader or switch users, so the
+          // delete action is also offered in the accessibility actions menu.
+          accessibilityActions={[
+            { name: 'activate' },
+            { name: 'delete', label: 'Remove from recent videos' },
+          ]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'delete') onDelete();
+            else if (event.nativeEvent.actionName === 'activate') onPress();
+          }}
           onPressIn={() => {
             scale.value = withSpring(0.97);
           }}
@@ -108,7 +124,7 @@ export function VideoCard({
             </View>
           </Animated.View>
         </Pressable>
-      </Swipeable>
+      </ReanimatedSwipeable>
     </Animated.View>
   );
 }
