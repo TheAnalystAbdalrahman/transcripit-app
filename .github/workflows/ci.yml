@@ -18,6 +18,9 @@ jobs:
 
       - run: npm ci
 
+      # Fails when an Expo package drifts from the version the SDK expects.
+      - run: npx expo install --check
+
       - run: npm run typecheck
 
       - run: npm run lint
