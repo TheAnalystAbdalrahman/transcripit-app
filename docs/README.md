@@ -1,4 +1,4 @@
-# TranscriptIt — Product, Business & Design Documentation
+# TranscripIt — Product, Business & Design Documentation
 
 Output of a multi-role review (product, business, architecture, UI/UX, security, store compliance,
 red team, plus an ASR-pivot pass). **These are analysis documents, not specifications that have been
