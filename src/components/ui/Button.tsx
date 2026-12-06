@@ -10,6 +10,7 @@ import {
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
+  withSequence,
   withSpring,
 } from 'react-native-reanimated';
 import { ChevronRight } from 'lucide-react-native';
@@ -37,8 +38,11 @@ export function Button({
 
   useEffect(() => {
     if (state === 'success') {
-      scale.value = withSpring(1.06, { damping: 10 });
-      scale.value = withSpring(1, { damping: 14 });
+      // Sequenced: two assignments in a row cancel the first spring.
+      scale.value = withSequence(
+        withSpring(1.06, { damping: 10 }),
+        withSpring(1, { damping: 14 })
+      );
     }
   }, [state, scale]);
 
@@ -53,8 +57,10 @@ export function Button({
   const handlePress = () => {
     if (disabled || state === 'loading') return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    scale.value = withSpring(0.97, { damping: 15 });
-    scale.value = withSpring(1, { damping: 12 });
+    scale.value = withSequence(
+      withSpring(0.97, { damping: 15 }),
+      withSpring(1, { damping: 12 })
+    );
     onPress();
   };
 
