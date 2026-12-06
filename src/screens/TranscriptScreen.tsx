@@ -305,7 +305,7 @@ export function TranscriptScreen() {
           <ArrowLeft size={ICON + 2} color={colors.accent} strokeWidth={STROKE} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-          {transcript?.title || (loading ? '' : 'TranscripIt')}
+          {transcript?.title || (loading ? 'Loading transcript…' : 'TranscripIt')}
         </Text>
       </View>
 
