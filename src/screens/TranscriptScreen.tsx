@@ -276,16 +276,38 @@ export function TranscriptScreen() {
           <LoadingSkeleton />
         </View>
       ) : error ? (
-        <View style={styles.center}>
-          <Text style={[styles.err, { color: colors.error }]}>{error}</Text>
+        <View style={styles.center} accessibilityLiveRegion="polite">
+          <AlertCircle size={40} color={colors.textMuted} strokeWidth={1.8} />
+          <Text
+            accessibilityRole="header"
+            style={[styles.errTitle, { color: colors.textPrimary }]}
+          >
+            Couldn&apos;t load this transcript
+          </Text>
+          <Text style={[styles.err, { color: colors.textSecondary }]}>{error}</Text>
           <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => {
+              clearError();
+              if (url) {
+                void fetchTranscript(url, selectedLanguage).catch(() => {
+                  /* error state handled in useTranscript */
+                });
+              }
+            }}
+            style={[styles.btn, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.btnText, { color: colors.textOnAccent }]}>Try again</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
             onPress={() => {
               clearError();
               router.back();
             }}
-            style={[styles.btn, { backgroundColor: colors.accent }]}
+            style={styles.btnSecondary}
           >
-            <Text style={[styles.btnText, { color: colors.textOnAccent }]}>Go Back</Text>
+            <Text style={[styles.btnText, { color: colors.textSecondary }]}>Go back</Text>
           </TouchableOpacity>
         </View>
       ) : transcript ? (
@@ -572,7 +594,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: layout.spacing.lg,
   },
-  err: { textAlign: 'center', marginBottom: layout.spacing.md, fontFamily: layout.font.body },
+  errTitle: {
+    marginTop: layout.spacing.md,
+    fontSize: 17,
+    textAlign: 'center',
+    fontFamily: layout.font.displaySemiBold,
+  },
+  err: {
+    marginTop: layout.spacing.sm,
+    marginBottom: layout.spacing.lg,
+    fontSize: 15,
+    lineHeight: 21,
+    textAlign: 'center',
+    fontFamily: layout.font.body,
+  },
+  btnSecondary: {
+    marginTop: layout.spacing.sm,
+    paddingHorizontal: layout.spacing.lg,
+    paddingVertical: layout.spacing.sm,
+  },
   btn: {
     paddingHorizontal: layout.spacing.lg,
     paddingVertical: layout.spacing.sm,
