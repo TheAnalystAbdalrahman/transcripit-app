@@ -76,6 +76,8 @@ export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputPr
           {...rest}
         />
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Paste link from clipboard"
           onPressIn={() => {
             pasteScale.value = withTiming(0.92, { duration: 80 });
           }}
@@ -86,7 +88,8 @@ export function Input({ onPastePress, error, onFocus, onBlur, ...rest }: InputPr
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             onPastePress();
           }}
-          hitSlop={8}
+          // 22 pt icon + 11 pt each side = 44 pt hit area.
+          hitSlop={11}
         >
           <Animated.View style={pasteStyle}>
             <ClipboardPaste

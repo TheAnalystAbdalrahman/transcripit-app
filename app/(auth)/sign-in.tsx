@@ -22,12 +22,20 @@ export default function SignInScreen() {
       onSuccess={() => router.back()}
       footer={
         <View style={styles.footer}>
-          <Pressable onPress={() => router.replace('/(auth)/forgot-password')} hitSlop={8}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.replace('/(auth)/forgot-password')}
+            hitSlop={8}
+          >
             <Text style={[styles.link, { color: colors.textSecondary }]}>Forgot your password?</Text>
           </Pressable>
           <View style={styles.row}>
             <Text style={[styles.muted, { color: colors.textMuted }]}>New here? </Text>
-            <Pressable onPress={() => router.replace('/(auth)/sign-up')} hitSlop={8}>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.replace('/(auth)/sign-up')}
+              hitSlop={8}
+            >
               <Text style={[styles.link, { color: colors.accent }]}>Create an account</Text>
             </Pressable>
           </View>
