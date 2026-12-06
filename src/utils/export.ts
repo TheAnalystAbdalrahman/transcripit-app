@@ -24,12 +24,14 @@ function escapeHtml(s: string): string {
  * A file name from a video title. Letters and digits in any script are kept
  * (the old ASCII-only filter turned Arabic, CJK or Cyrillic titles into an empty
  * name). Path separators, characters Windows/Android refuse, and control
- * characters are dropped. Falls back to the video id when nothing is left.
+ * characters are dropped. `%` and `#` go too: the name is joined into a
+ * `file://` URI, where `%2e%2e%2f` would decode to `../` and `#` would cut the
+ * path. Falls back to the video id when nothing is left.
  */
 export function sanitizeFilename(title: string, videoId: string): string {
   const cleaned = title
     .normalize('NFC')
-    .replace(/[\\/:*?"<>|\u0000-\u001F\u007F]/g, '')
+    .replace(/[\\/:*?"<>|%#\u0000-\u001F\u007F]/g, '')
     .replace(/\s+/g, '_')
     .replace(/^[._]+|[._]+$/g, '');
   // Slice by code point so a surrogate pair is never cut in half.
