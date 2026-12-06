@@ -62,6 +62,7 @@ export function TranscriptView({
         return (
           <SegmentRow
             text={item.text}
+            highlight={searchQuery}
             time={time}
             active={active}
             rowBg={rowBg}
@@ -72,15 +73,47 @@ export function TranscriptView({
       }}
       ListEmptyComponent={
         <View style={styles.empty}>
-          <Text style={{ color: colors.textMuted }}>No results</Text>
+          <Text
+            style={[styles.emptyTitle, { color: colors.textPrimary, fontFamily: layout.font.bodyMedium }]}
+          >
+            {searchQuery.trim() ? `No lines match “${searchQuery.trim()}”` : 'No lines to show'}
+          </Text>
+          {searchQuery.trim() ? (
+            <Text style={[styles.emptyHint, { color: colors.textSecondary, fontFamily: layout.font.body }]}>
+              Try a shorter word or check the spelling.
+            </Text>
+          ) : null}
         </View>
       }
     />
   );
 }
 
+/** Renders `text` with every case-insensitive occurrence of `query` highlighted. */
+function HighlightedText({ text, query, color }: { text: string; query: string; color: string }) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return <>{text}</>;
+  const parts: React.ReactNode[] = [];
+  const lower = text.toLowerCase();
+  let from = 0;
+  let at = lower.indexOf(needle);
+  while (at !== -1) {
+    if (at > from) parts.push(text.slice(from, at));
+    parts.push(
+      <Text key={at} style={{ backgroundColor: color }}>
+        {text.slice(at, at + needle.length)}
+      </Text>
+    );
+    from = at + needle.length;
+    at = lower.indexOf(needle, from);
+  }
+  if (from < text.length) parts.push(text.slice(from));
+  return <>{parts}</>;
+}
+
 function SegmentRow({
   text,
+  highlight,
   time,
   active,
   rowBg,
@@ -88,6 +121,7 @@ function SegmentRow({
   onPress,
 }: {
   text: string;
+  highlight: string;
   time: string;
   active: boolean;
   rowBg: string;
@@ -127,7 +161,7 @@ function SegmentRow({
           },
         ]}
       >
-        {text}
+        <HighlightedText text={text} query={highlight} color={colors.searchHighlight} />
       </Text>
     </Pressable>
   );
@@ -150,5 +184,14 @@ const styles = StyleSheet.create({
   empty: {
     padding: layout.spacing.xl,
     alignItems: 'center',
+  },
+  emptyTitle: {
+    fontSize: 15,
+    textAlign: 'center',
+  },
+  emptyHint: {
+    marginTop: layout.spacing.xs,
+    fontSize: 14,
+    textAlign: 'center',
   },
 });
