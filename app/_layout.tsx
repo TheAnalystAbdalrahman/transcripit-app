@@ -15,6 +15,9 @@ import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 
 SplashScreen.preventAutoHideAsync();
 
+// Expo Router renders this instead of a route that throws while rendering.
+export { AppErrorBoundary as ErrorBoundary } from '@src/components/ui/AppErrorBoundary';
+
 export default function RootLayout() {
   useFrameworkReady();
 
