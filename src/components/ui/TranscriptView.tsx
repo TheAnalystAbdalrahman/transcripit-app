@@ -6,12 +6,8 @@ import type { ThemeColors } from '@src/theme/tokens';
 import { useTheme } from '@src/theme/ThemeContext';
 import { layout } from '@src/theme';
 import { TimestampChip } from '@src/components/ui/TimestampChip';
-import { formatSegmentTimestamp, shouldUseExtendedTimestamps } from '@/utils/timeFormat';
-
-function isRTL(text: string): boolean {
-  const rtlChars = /[\u0591-\u07FF\uFB1D-\uFDFD\uFE70-\uFEFC]/;
-  return rtlChars.test(text);
-}
+import { formatSegmentTimestamp, shouldUseExtendedTimestamps } from '@src/utils/time';
+import { isRTL } from '@src/utils/rtl';
 
 interface Props {
   segments: TranscriptSegment[];
