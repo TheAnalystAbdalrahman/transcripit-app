@@ -24,6 +24,9 @@ export function VideoPlayer({
   const { colors } = useTheme();
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  // The frame is full-width 16:9; the player needs explicit pixel sizes, so
+  // they come from the measured frame rather than a fixed 220 pt height.
+  const [frame, setFrame] = useState({ width: 0, height: 0 });
   const ownRef = useRef<YoutubeIframeRef | null>(null);
   const ref = playerRef ?? ownRef;
 
@@ -69,12 +72,25 @@ export function VideoPlayer({
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
       )}
-      <YoutubePlayer
-        ref={ref}
-        height={220}
-        videoId={videoId}
-        onChangeState={handleStateChange}
-      />
+      <View
+        style={StyleSheet.absoluteFill}
+        onLayout={(e) => {
+          const { width, height } = e.nativeEvent.layout;
+          setFrame((prev) =>
+            prev.width === width && prev.height === height ? prev : { width, height }
+          );
+        }}
+      >
+        {frame.width > 0 ? (
+          <YoutubePlayer
+            ref={ref}
+            width={frame.width}
+            height={frame.height}
+            videoId={videoId}
+            onChangeState={handleStateChange}
+          />
+        ) : null}
+      </View>
     </View>
   );
 }
