@@ -223,8 +223,8 @@ export function SettingsScreen() {
         <Text style={[styles.section, { color: colors.textMuted }]}>Data</Text>
         <Card style={styles.card}>
           <TouchableOpacity style={styles.row} onPress={handleClear}>
-            <Trash2 size={ICON} color={colors.accent} strokeWidth={STROKE} />
-            <Text style={[styles.destructive, { color: colors.accent }]}>
+            <Trash2 size={ICON} color={colors.error} strokeWidth={STROKE} />
+            <Text style={[styles.destructive, { color: colors.error }]}>
               Clear History
             </Text>
           </TouchableOpacity>

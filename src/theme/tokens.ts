@@ -22,7 +22,9 @@ export const tokens = {
       textOnAccent: '#FFFFFF',
 
       success: '#22C55E',
+      successSoft: '#22C55E15',
       error: '#EF4444',
+      errorSoft: '#EF44441A',
       warning: '#F59E0B',
 
       navBackground: '#0A0A0A',
@@ -31,6 +33,8 @@ export const tokens = {
       tabInactive: '#475569',
 
       overlay: 'rgba(0,0,0,0.55)',
+      /** Letterbox behind video; black in both themes. */
+      media: '#000000',
     },
     shadows: {
       card: '0 4px 24px rgba(0,0,0,0.4)',
@@ -62,7 +66,9 @@ export const tokens = {
       textOnAccent: '#FFFFFF',
 
       success: '#16A34A',
+      successSoft: '#16A34A14',
       error: '#DC2626',
+      errorSoft: '#DC262612',
       warning: '#D97706',
 
       navBackground: '#FFFFFF',
@@ -71,6 +77,7 @@ export const tokens = {
       tabInactive: '#94A3B8',
 
       overlay: 'rgba(15,23,42,0.45)',
+      media: '#000000',
     },
     shadows: {
       card: '0 2px 12px rgba(0,0,0,0.08)',
