@@ -422,7 +422,10 @@ export function TranscriptScreen() {
               </TouchableOpacity>
             </View>
           ) : null}
-          <SearchBar onSearch={handleSearch} />
+          <SearchBar
+            onSearch={handleSearch}
+            resultCount={searchQuery.trim() ? filteredSegments.length : null}
+          />
           <View style={styles.listWrap}>
             <TranscriptView
               segments={displaySegments}

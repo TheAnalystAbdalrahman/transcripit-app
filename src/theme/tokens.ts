@@ -15,6 +15,8 @@ export const tokens = {
 
       timestamp: '#38BDF8',
       timestampBg: '#38BDF815',
+      /** Background behind search matches inside transcript lines. */
+      searchHighlight: '#F59E0B47',
 
       textPrimary: '#F8FAFC',
       textSecondary: '#94A3B8',
@@ -55,6 +57,7 @@ export const tokens = {
 
       timestamp: '#0284C7',
       timestampBg: '#E0F2FE',
+      searchHighlight: '#FDE68A',
 
       textPrimary: '#0F172A',
       textSecondary: '#475569',
