@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { fetchAvailableLanguages, fetchYouTubeTranscript } from '@src/utils/youtube';
 import type { VideoTranscript, Language } from '@/types';
 
@@ -43,23 +43,43 @@ export function useTranscript(): UseTranscriptReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Every fetch takes a ticket; only the latest may write state. Switching
+  // language twice quickly must end on the last choice, whichever reply is last.
+  const latestRequest = useRef(0);
+  const latestLanguagesFor = useRef<string | null>(null);
+
+  useEffect(
+    () => () => {
+      // Unmounted: nothing in flight may write state any more.
+      latestRequest.current += 1;
+      latestLanguagesFor.current = null;
+    },
+    []
+  );
+
   const fetchTranscript = useCallback(async (url: string, language?: string) => {
+    const ticket = ++latestRequest.current;
     setLoading(true);
     setError(null);
     try {
       const data = await fetchYouTubeTranscript(url, language ?? 'en');
+      if (ticket !== latestRequest.current) return;
       setTranscript(data);
     } catch (e) {
+      // A superseded request failing says nothing about the current one.
+      if (ticket !== latestRequest.current) return;
       setError(messageFor(e));
       setTranscript(null);
       throw e;
     } finally {
-      setLoading(false);
+      if (ticket === latestRequest.current) setLoading(false);
     }
   }, []);
 
   const fetchLanguages = useCallback(async (videoId: string) => {
+    latestLanguagesFor.current = videoId;
     const available = await fetchAvailableLanguages(videoId);
+    if (latestLanguagesFor.current !== videoId) return;
     // fetchAvailableLanguages resolves to [] on any failure, so keep the default
     // rather than emptying a picker the user may already have open.
     if (available.length > 0) setLanguages(available);

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { apiFetch, getTranslateUrl } from '@src/services/apiBase';
 import type { TranscriptSegment } from '@/types';
 
@@ -57,15 +57,28 @@ export function useTranslation(): UseTranslationReturn {
   const [translationError, setTranslationError] = useState<string | null>(null);
   const [targetLanguage, setTargetLanguage] = useState<string | null>(null);
 
+  // The request in flight, if any. A new translation, a reset (language or
+  // video changed) or unmounting aborts it, and an aborted request writes
+  // nothing, so a late reply can never land on a different transcript.
+  const inFlight = useRef<AbortController | null>(null);
+
+  const cancelInFlight = useCallback(() => {
+    inFlight.current?.abort();
+    inFlight.current = null;
+  }, []);
+
+  useEffect(() => cancelInFlight, [cancelInFlight]);
+
   const clearError = useCallback(() => setTranslationError(null), []);
 
   const resetTranslation = useCallback(() => {
+    cancelInFlight();
     setIsTranslating(false);
     setIsTranslated(false);
     setTranslatedSegments([]);
     setTranslationError(null);
     setTargetLanguage(null);
-  }, []);
+  }, [cancelInFlight]);
 
   const showOriginal = useCallback(() => {
     setIsTranslated(false);
@@ -82,10 +95,17 @@ export function useTranslation(): UseTranslationReturn {
         setTranslationError('Choose a different language than the transcript language.');
         return;
       }
+      cancelInFlight();
       setIsTranslating(true);
       setTranslationError(null);
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), TRANSLATE_TIMEOUT_MS);
+      inFlight.current = controller;
+      const isCurrent = () => inFlight.current === controller;
+      let timedOut = false;
+      const timeoutId = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, TRANSLATE_TIMEOUT_MS);
       try {
         const res = await apiFetch(getTranslateUrl(), {
           method: 'POST',
@@ -104,6 +124,7 @@ export function useTranslation(): UseTranslationReturn {
         clearTimeout(timeoutId);
 
         const data: unknown = await res.json().catch(() => ({}));
+        if (!isCurrent()) return;
         if (!res.ok) {
           const specific = messageForStatus(res.status);
           const fallback =
@@ -128,6 +149,8 @@ export function useTranslation(): UseTranslationReturn {
         setIsTranslated(true);
       } catch (e) {
         clearTimeout(timeoutId);
+        // Cancelled on purpose (reset, a newer request, unmount): stay silent.
+        if (!isCurrent() && !timedOut) return;
         if (e instanceof Error && e.name === 'AbortError') {
           setTranslationError('Translation took too long. Please try again.');
           return;
@@ -144,10 +167,13 @@ export function useTranslation(): UseTranslationReturn {
         const msg = e instanceof Error ? e.message : 'Translation failed';
         setTranslationError(msg);
       } finally {
-        setIsTranslating(false);
+        if (isCurrent()) {
+          inFlight.current = null;
+          setIsTranslating(false);
+        }
       }
     },
-    []
+    [cancelInFlight]
   );
 
   return {
