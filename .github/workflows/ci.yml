@@ -21,3 +21,7 @@ jobs:
       - run: npm run typecheck
 
       - run: npm run lint
+
+      # Bundles every route for web, catching modules that only fail to resolve
+      # at bundle time (typecheck and lint don't).
+      - run: npm run build:web
