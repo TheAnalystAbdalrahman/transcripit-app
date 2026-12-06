@@ -1,17 +1,37 @@
-import { Link, Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SearchX } from 'lucide-react-native';
+import { Button } from '@src/components/ui/Button';
+import { useTheme } from '@src/theme/ThemeContext';
+import { layout } from '@src/theme';
 
 export default function NotFoundScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+
   return (
-    <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.text}>This screen doesn&apos;t exist.</Text>
-        <Link href="/" style={styles.link}>
-          <Text>Go to home screen!</Text>
-        </Link>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
+      <SearchX size={48} color={colors.textMuted} strokeWidth={1.8} />
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: colors.textPrimary, fontFamily: layout.font.displaySemiBold }]}
+      >
+        Page not found
+      </Text>
+      <Text style={[styles.body, { color: colors.textSecondary, fontFamily: layout.font.body }]}>
+        That link doesn&apos;t lead anywhere in TranscripIt.
+      </Text>
+      <View style={styles.action}>
+        <Button label="Go home" onPress={() => router.replace('/')} />
       </View>
-    </>
+    </View>
   );
 }
 
@@ -20,14 +40,21 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    paddingHorizontal: layout.spacing.lg,
   },
-  text: {
-    fontSize: 20,
-    fontWeight: 600,
+  title: {
+    marginTop: layout.spacing.md,
+    fontSize: 22,
+    textAlign: 'center',
   },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
+  body: {
+    marginTop: layout.spacing.sm,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+  },
+  action: {
+    marginTop: layout.spacing.lg,
+    alignSelf: 'stretch',
   },
 });
