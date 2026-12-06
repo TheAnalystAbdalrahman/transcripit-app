@@ -170,9 +170,8 @@ export function TranscriptScreen() {
     const active = displaySegments[activeSegmentIndex];
     if (!active) return -1;
     if (!searchQuery.trim()) return activeSegmentIndex;
-    return filteredSegments.findIndex(
-      (s) => s.start === active.start && s.text === active.text
-    );
+    // Same objects as displaySegments, so identity is exact (repeated lines too).
+    return filteredSegments.indexOf(active);
   }, [transcript, activeSegmentIndex, filteredSegments, searchQuery, displaySegments]);
 
   useEffect(() => {
