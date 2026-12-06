@@ -37,6 +37,8 @@ export function extractVideoId(input: string): string | null {
     host === 'm.youtube.com' ||
     host === 'music.youtube.com' ||
     host.endsWith('.youtube.com') ||
+    // "www." is already stripped, so the bare domain has to be listed too.
+    host === 'youtube-nocookie.com' ||
     host.endsWith('.youtube-nocookie.com');
 
   if (!isYouTubeHost) return null;
@@ -67,7 +69,7 @@ export function buildYouTubeUrl(videoId: string): string {
  * API returns segment `start` / `duration` in milliseconds.
  * The player, useVideoSync, and timestamps use seconds.
  */
-function normalizeSegmentsFromApi(
+export function normalizeSegmentsFromApi(
   segments: { start: number; duration: number; text: string }[]
 ): TranscriptSegment[] {
   return segments.map((s) => ({
