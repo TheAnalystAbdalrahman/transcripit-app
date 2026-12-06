@@ -1,12 +1,19 @@
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import YoutubePlayer from 'react-native-youtube-iframe';
-import { useState, useCallback } from 'react';
+import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-iframe';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTheme } from '@src/theme/ThemeContext';
+
+/**
+ * How often the playback position is read while playing. The player has no
+ * progress event, so the time has to be polled; 250 ms keeps the highlighted
+ * line within a quarter second of the audio without flooding the bridge.
+ */
+const POLL_INTERVAL_MS = 250;
 
 interface VideoPlayerProps {
   videoId: string;
   onTimeUpdate?: (time: number) => void;
-  playerRef?: React.MutableRefObject<any>;
+  playerRef?: React.MutableRefObject<YoutubeIframeRef | null>;
 }
 
 export function VideoPlayer({
@@ -16,15 +23,44 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const { colors } = useTheme();
   const [isReady, setIsReady] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const ownRef = useRef<YoutubeIframeRef | null>(null);
+  const ref = playerRef ?? ownRef;
+
+  // Latest callback without restarting the timer when the parent re-renders.
+  const onTimeUpdateRef = useRef(onTimeUpdate);
+  onTimeUpdateRef.current = onTimeUpdate;
+
+  const readTime = useCallback(() => {
+    ref.current
+      ?.getCurrentTime()
+      .then((time) => {
+        if (Number.isFinite(time)) onTimeUpdateRef.current?.(time);
+      })
+      .catch(() => {
+        // The player can be torn down between the tick and the reply; the next
+        // tick (or the next play) reads again.
+      });
+  }, [ref]);
 
   const handleStateChange = useCallback(
     (state: string) => {
       if (state === 'playing' || state === 'paused') {
         setIsReady(true);
       }
+      setIsPlaying(state === 'playing');
+      // One read on any change, so pausing or seeking lands on the exact spot.
+      readTime();
     },
-    []
+    [readTime]
   );
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    readTime();
+    const timer = setInterval(readTime, POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isPlaying, readTime]);
 
   return (
     <View style={styles.wrap}>
@@ -34,15 +70,10 @@ export function VideoPlayer({
         </View>
       )}
       <YoutubePlayer
-        ref={playerRef}
+        ref={ref}
         height={220}
         videoId={videoId}
         onChangeState={handleStateChange}
-        onProgress={(event: { currentTime: number }) => {
-          if (onTimeUpdate) {
-            onTimeUpdate(event.currentTime);
-          }
-        }}
       />
     </View>
   );
