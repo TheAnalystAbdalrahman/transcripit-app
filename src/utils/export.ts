@@ -20,12 +20,23 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-// Sanitize title for use as filename
-function sanitizeFilename(title: string): string {
-  return title
-    .replace(/[^a-zA-Z0-9\s_-]/g, '')
+/**
+ * A file name from a video title. Letters and digits in any script are kept
+ * (the old ASCII-only filter turned Arabic, CJK or Cyrillic titles into an empty
+ * name). Path separators, characters Windows/Android refuse, and control
+ * characters are dropped. `%` and `#` go too: the name is joined into a
+ * `file://` URI, where `%2e%2e%2f` would decode to `../` and `#` would cut the
+ * path. Falls back to the video id when nothing is left.
+ */
+export function sanitizeFilename(title: string, videoId: string): string {
+  const cleaned = title
+    .normalize('NFC')
+    .replace(/[\\/:*?"<>|%#\u0000-\u001F\u007F]/g, '')
     .replace(/\s+/g, '_')
-    .slice(0, 50);
+    .replace(/^[._]+|[._]+$/g, '');
+  // Slice by code point so a surrogate pair is never cut in half.
+  const name = Array.from(cleaned).slice(0, 60).join('');
+  return name || `transcript_${videoId}`;
 }
 
 /**
@@ -73,7 +84,7 @@ function secondsToReadableTime(totalSeconds: number): string {
 
 // ─── EXPORT AS .TXT ──────────────────────────────────────────────
 export async function exportAsTxt(transcript: VideoTranscript): Promise<void> {
-  const filename = sanitizeFilename(transcript.title);
+  const filename = sanitizeFilename(transcript.title, transcript.videoId);
   const videoUrl = `https://www.youtube.com/watch?v=${transcript.videoId}`;
 
   const lines = [
@@ -117,7 +128,7 @@ export async function exportAsTxt(transcript: VideoTranscript): Promise<void> {
 
 // ─── EXPORT AS .SRT ──────────────────────────────────────────────
 export async function exportAsSrt(transcript: VideoTranscript): Promise<void> {
-  const filename = sanitizeFilename(transcript.title);
+  const filename = sanitizeFilename(transcript.title, transcript.videoId);
 
   const lines: string[] = [];
   transcript.segments.forEach((seg, index) => {
@@ -156,7 +167,7 @@ export async function exportAsSrt(transcript: VideoTranscript): Promise<void> {
 
 // ─── EXPORT AS .PDF ──────────────────────────────────────────────
 export async function exportAsPdf(transcript: VideoTranscript): Promise<void> {
-  const filename = sanitizeFilename(transcript.title);
+  const filename = sanitizeFilename(transcript.title, transcript.videoId);
   const videoUrl = `https://www.youtube.com/watch?v=${transcript.videoId}`;
   const titleSafe = escapeHtml(transcript.title);
   const videoUrlSafe = escapeHtml(videoUrl);
