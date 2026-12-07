@@ -1,6 +1,6 @@
 import 'react-native-url-polyfill/auto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { secureStorageAdapter } from '@src/services/secureStorage';
+import { secureStorageAdapter } from '@/services/secureStorage';
 
 /**
  * The Supabase client, or `null` when the project is not configured.

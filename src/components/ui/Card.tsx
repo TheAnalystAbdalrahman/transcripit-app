@@ -1,9 +1,9 @@
 import { ViewProps, StyleSheet, Platform } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
-import { useAnimatedSurfaceElevated } from '@src/theme/useAnimatedThemeColors';
-import { cardShadowStyle } from '@src/theme/shadowStyles';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
+import { useAnimatedSurfaceElevated } from '@/theme/useAnimatedThemeColors';
+import { cardShadowStyle } from '@/theme/shadowStyles';
 
 export function Card({ children, style, ...rest }: ViewProps) {
   const { colors, isDark } = useTheme();

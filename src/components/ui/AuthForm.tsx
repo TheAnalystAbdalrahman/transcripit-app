@@ -14,9 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import type { AuthResult } from '@src/context/AuthContext';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import type { AuthResult } from '@/context/AuthContext';
 
 export type AuthField = 'email' | 'password';
 

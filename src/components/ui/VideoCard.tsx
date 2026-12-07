@@ -9,10 +9,10 @@ import Animated, {
 import { Trash2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import type { HistoryItem } from '@/types';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
-import { TimestampChip } from '@src/components/ui/TimestampChip';
-import { formatTimeAgo } from '@src/utils/time';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
+import { TimestampChip } from '@/components/ui/TimestampChip';
+import { formatTimeAgo } from '@/utils/time';
 
 const ICON = 22;
 const STROKE = 1.8;

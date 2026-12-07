@@ -20,9 +20,9 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { tabBarTopShadow } from '@src/theme/shadowStyles';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { tabBarTopShadow } from '@/theme/shadowStyles';
 
 const TAB_H = 72;
 const ICON = 22;

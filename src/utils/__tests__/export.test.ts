@@ -1,5 +1,5 @@
 import * as FileSystem from 'expo-file-system/legacy';
-import { exportAsSrt, exportAsTxt, sanitizeFilename } from '@src/utils/export';
+import { exportAsSrt, exportAsTxt, sanitizeFilename } from '@/utils/export';
 import type { VideoTranscript } from '@/types';
 
 jest.mock('expo-file-system/legacy', () => ({

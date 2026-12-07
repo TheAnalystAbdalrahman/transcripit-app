@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 
 interface BottomSheetProps {
   visible: boolean;

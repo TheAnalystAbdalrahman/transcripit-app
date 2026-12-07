@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 
 interface TimestampChipProps {
   time: string;

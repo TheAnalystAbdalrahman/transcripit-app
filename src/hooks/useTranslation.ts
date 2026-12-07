@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { apiFetch, getTranslateUrl } from '@src/services/apiBase';
+import { apiFetch, getTranslateUrl } from '@/services/apiBase';
 import type { TranscriptSegment } from '@/types';
 
 const TRANSLATE_TIMEOUT_MS = 120_000;

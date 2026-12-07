@@ -138,17 +138,19 @@ npx eas-cli@latest build --profile production --platform all
 ```text
 app/            Expo Router routes: two tabs, /transcript, auth screens, +not-found
 src/screens/    The real screen implementations (routes re-export these)
-src/components/ UI kit: transcript view, video card, auth form, cards, inputs
-src/hooks/      Transcript, translation, history, clipboard, network status
+src/components/ Player, search bar, language pickers, skeletons; ui/ holds the shared UI kit
+src/hooks/      Transcript, translation, playback sync, history, clipboard, network status
+src/stores/     Zustand stores for history and settings
 src/services/   API base URL, Supabase client, secure storage
 src/theme/      Design tokens and theming (single styling source of truth)
 src/utils/      Export (TXT, SRT, PDF), YouTube URL parsing, time formatting
-stores/         Zustand stores for history and settings
+src/constants/  Build-time config and language lists
+src/types/      Shared TypeScript types
 docs/           Product, architecture, security and design briefs
 ```
 
-`src/` and the top-level `components/`, `hooks/`, `stores/`, `utils/`, `constants/` and `types/`
-folders are both in use, through two path aliases: `@/*` for the repo root and `@src/*` for `src/`.
+All app code lives under `src/` and is imported through one alias, `@/*` → `src/*`. Unit tests sit
+in `__tests__/` folders next to the code they cover.
 
 ## Roadmap
 

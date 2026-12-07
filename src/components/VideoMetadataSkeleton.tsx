@@ -1,6 +1,6 @@
 import { View, Animated, StyleSheet } from 'react-native';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
 

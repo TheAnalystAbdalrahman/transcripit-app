@@ -9,8 +9,8 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 
 /**
  * Line widths for each placeholder row. Mixed one- and two-line rows read as

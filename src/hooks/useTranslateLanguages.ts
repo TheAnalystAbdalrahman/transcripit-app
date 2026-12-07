@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
+import { apiFetch, getApiBaseUrl } from '@/services/apiBase';
 import { TRANSLATION_LANGUAGES } from '@/constants/config';
 import type { Language } from '@/types';
 

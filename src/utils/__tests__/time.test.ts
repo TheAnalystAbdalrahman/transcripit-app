@@ -4,7 +4,7 @@ import {
   formatTimeAgo,
   parseDurationToSeconds,
   shouldUseExtendedTimestamps,
-} from '@src/utils/time';
+} from '@/utils/time';
 
 describe('formatClock', () => {
   it.each([

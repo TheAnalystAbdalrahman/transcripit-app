@@ -1,9 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
 import Animated, { SlideInUp, SlideOutUp } from 'react-native-reanimated';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { useNetworkStatus } from '@src/hooks/useNetworkStatus';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 
 /**
  * Renders nothing while online. Placed at the top of a screen so the user learns

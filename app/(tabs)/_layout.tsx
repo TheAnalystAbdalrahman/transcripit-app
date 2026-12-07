@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Tabs } from 'expo-router';
-import { AnimatedTabBar } from '@src/navigation/AnimatedTabBar';
+import { AnimatedTabBar } from '@/navigation/AnimatedTabBar';
 
 export default function TabLayout() {
   return (

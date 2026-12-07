@@ -3,11 +3,11 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'rea
 import { useRouter } from 'expo-router';
 import { LogIn, LogOut, Trash2, UserRound } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { Card } from '@src/components/ui/Card';
-import { useAuth } from '@src/context/AuthContext';
-import { deleteAccount } from '@src/services/account';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { Card } from '@/components/ui/Card';
+import { useAuth } from '@/context/AuthContext';
+import { deleteAccount } from '@/services/account';
 
 const ICON = 20;
 const STROKE = 1.8;

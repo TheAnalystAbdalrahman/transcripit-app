@@ -1,6 +1,6 @@
 import type { Language, TranscriptSegment, VideoTranscript } from '@/types';
-import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
-import { formatClock } from '@src/utils/time';
+import { apiFetch, getApiBaseUrl } from '@/services/apiBase';
+import { formatClock } from '@/utils/time';
 
 const VIDEO_ID_PATTERN = /^[a-zA-Z0-9_-]{11}$/;
 

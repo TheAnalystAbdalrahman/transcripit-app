@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { CheckCircle2 } from 'lucide-react-native';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { useAnnounce } from '@src/hooks/useAnnounce';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { useAnnounce } from '@/hooks/useAnnounce';
 
 const VISIBLE_MS = 2000;
 

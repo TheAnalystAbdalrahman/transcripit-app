@@ -1,4 +1,4 @@
-import { isRTL } from '@src/utils/rtl';
+import { isRTL } from '@/utils/rtl';
 
 describe('isRTL', () => {
   it.each([
