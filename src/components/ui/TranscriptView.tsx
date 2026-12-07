@@ -89,23 +89,37 @@ export function TranscriptView({
   );
 }
 
+/**
+ * Finds every case-insensitive occurrence of `query` in `text`, as [start, end) offsets into
+ * `text` itself. Matching on `text.toLowerCase()` and slicing `text` with those offsets breaks
+ * when lowercasing changes a string's length (Turkish "İ" lowercases to two code units).
+ */
+function findMatches(text: string, query: string): [number, number][] {
+  const needle = query.trim();
+  if (!needle) return [];
+  const pattern = new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
+  const matches: [number, number][] = [];
+  for (const match of text.matchAll(pattern)) {
+    const start = match.index ?? 0;
+    matches.push([start, start + match[0].length]);
+  }
+  return matches;
+}
+
 /** Renders `text` with every case-insensitive occurrence of `query` highlighted. */
 function HighlightedText({ text, query, color }: { text: string; query: string; color: string }) {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return <>{text}</>;
+  const matches = findMatches(text, query);
+  if (matches.length === 0) return <>{text}</>;
   const parts: React.ReactNode[] = [];
-  const lower = text.toLowerCase();
   let from = 0;
-  let at = lower.indexOf(needle);
-  while (at !== -1) {
-    if (at > from) parts.push(text.slice(from, at));
+  for (const [start, end] of matches) {
+    if (start > from) parts.push(text.slice(from, start));
     parts.push(
-      <Text key={at} style={{ backgroundColor: color }}>
-        {text.slice(at, at + needle.length)}
+      <Text key={start} style={{ backgroundColor: color }}>
+        {text.slice(start, end)}
       </Text>
     );
-    from = at + needle.length;
-    at = lower.indexOf(needle, from);
+    from = end;
   }
   if (from < text.length) parts.push(text.slice(from));
   return <>{parts}</>;
