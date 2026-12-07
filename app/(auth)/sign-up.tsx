@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { AuthForm } from '@src/components/ui/AuthForm';
-import { useAuth } from '@src/context/AuthContext';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { AuthForm } from '@/components/ui/AuthForm';
+import { useAuth } from '@/context/AuthContext';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();

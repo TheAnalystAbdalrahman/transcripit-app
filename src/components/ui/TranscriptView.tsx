@@ -3,12 +3,12 @@ import { Pressable, View, Text, StyleSheet } from 'react-native';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 import * as Haptics from 'expo-haptics';
 import type { TranscriptSegment } from '@/types';
-import type { ThemeColors } from '@src/theme/tokens';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
-import { TimestampChip } from '@src/components/ui/TimestampChip';
-import { formatSegmentTimestamp, shouldUseExtendedTimestamps } from '@src/utils/time';
-import { isRTL } from '@src/utils/rtl';
+import type { ThemeColors } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
+import { TimestampChip } from '@/components/ui/TimestampChip';
+import { formatSegmentTimestamp, shouldUseExtendedTimestamps } from '@/utils/time';
+import { isRTL } from '@/utils/rtl';
 
 interface Props {
   segments: TranscriptSegment[];

@@ -1,4 +1,4 @@
-import { secureStorageAdapter, __internals } from '@src/services/secureStorage';
+import { secureStorageAdapter, __internals } from '@/services/secureStorage';
 
 // "mock" prefix: jest.mock factories may only reference variables named so.
 const mockStore = new Map<string, string>();

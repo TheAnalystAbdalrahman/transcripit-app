@@ -1,7 +1,7 @@
-import { normalizeBaseUrl } from '@src/services/apiBase';
+import { normalizeBaseUrl } from '@/services/apiBase';
 
 // The API client imports the Supabase client; jest.mock is hoisted above the import.
-jest.mock('@src/services/supabase', () => ({ getAccessToken: jest.fn() }));
+jest.mock('@/services/supabase', () => ({ getAccessToken: jest.fn() }));
 
 describe('normalizeBaseUrl', () => {
   it.each([

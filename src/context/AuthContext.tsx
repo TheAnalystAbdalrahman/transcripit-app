@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '@src/services/supabase';
+import { isSupabaseConfigured, supabase } from '@/services/supabase';
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
 

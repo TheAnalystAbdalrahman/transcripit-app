@@ -1,4 +1,4 @@
-import { apiFetch, getApiBaseUrl } from '@src/services/apiBase';
+import { apiFetch, getApiBaseUrl } from '@/services/apiBase';
 
 /**
  * Permanently delete the signed-in user's account and everything the server

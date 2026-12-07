@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { AlertCircle } from 'lucide-react-native';
-import { tokens } from '@src/theme/tokens';
-import { layout } from '@src/theme';
+import { tokens } from '@/theme/tokens';
+import { layout } from '@/theme';
 
 /**
  * Last-resort screen for a render crash anywhere under the root layout.

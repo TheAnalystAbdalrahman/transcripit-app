@@ -7,15 +7,15 @@ import { JetBrainsMono_400Regular } from '@expo-google-fonts/jetbrains-mono';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useHistoryStore } from '@/stores/useHistoryStore';
-import { ThemeProvider } from '@src/theme/ThemeContext';
-import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
-import { loadApiBaseOverride } from '@src/services/apiBase';
-import { AuthProvider } from '@src/context/AuthContext';
+import { ThemeProvider } from '@/theme/ThemeContext';
+import { ThemedStatusBar } from '@/theme/ThemedStatusBar';
+import { loadApiBaseOverride } from '@/services/apiBase';
+import { AuthProvider } from '@/context/AuthContext';
 
 SplashScreen.preventAutoHideAsync();
 
 // Expo Router renders this instead of a route that throws while rendering.
-export { AppErrorBoundary as ErrorBoundary } from '@src/components/ui/AppErrorBoundary';
+export { AppErrorBoundary as ErrorBoundary } from '@/components/ui/AppErrorBoundary';
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({

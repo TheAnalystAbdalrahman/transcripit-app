@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SearchX } from 'lucide-react-native';
-import { Button } from '@src/components/ui/Button';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { Button } from '@/components/ui/Button';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 
 export default function NotFoundScreen() {
   const router = useRouter();

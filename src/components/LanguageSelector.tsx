@@ -6,12 +6,12 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Language } from '@/types';
-import { useTheme } from '@src/theme/ThemeContext';
+import { useTheme } from '@/theme/ThemeContext';
 import { ChevronDown, Globe } from 'lucide-react-native';
 import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { layout } from '@src/theme';
-import { BottomSheet } from '@src/components/ui/BottomSheet';
+import { layout } from '@/theme';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 
 interface LanguageSelectorProps {
   languages: Language[];

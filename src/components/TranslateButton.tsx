@@ -9,10 +9,10 @@ import {
 import { useMemo, useState } from 'react';
 import { Languages, Undo2 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
-import { useTranslateLanguages } from '@src/hooks/useTranslateLanguages';
-import { BottomSheet } from '@src/components/ui/BottomSheet';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
+import { useTranslateLanguages } from '@/hooks/useTranslateLanguages';
+import { BottomSheet } from '@/components/ui/BottomSheet';
 import type { TranscriptSegment } from '@/types';
 
 const ICON = 22;

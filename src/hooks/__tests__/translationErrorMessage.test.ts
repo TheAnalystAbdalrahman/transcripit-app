@@ -1,7 +1,7 @@
-import { translationErrorMessage } from '@src/hooks/useTranslation';
+import { translationErrorMessage } from '@/hooks/useTranslation';
 
 // The API client imports the Supabase client; jest.mock is hoisted above the import.
-jest.mock('@src/services/supabase', () => ({ getAccessToken: jest.fn() }));
+jest.mock('@/services/supabase', () => ({ getAccessToken: jest.fn() }));
 
 describe('translationErrorMessage', () => {
   it.each(['QUOTA_EXCEEDED', 'ENTITLEMENT_EXPIRED', 'NO_ENTITLEMENT'])(

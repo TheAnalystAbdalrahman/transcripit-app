@@ -1,7 +1,7 @@
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import YoutubePlayer, { type YoutubeIframeRef } from 'react-native-youtube-iframe';
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useTheme } from '@src/theme/ThemeContext';
+import { useTheme } from '@/theme/ThemeContext';
 
 /**
  * How often the playback position is read while playing. The player has no

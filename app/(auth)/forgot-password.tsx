@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { AuthForm } from '@src/components/ui/AuthForm';
-import { useAuth } from '@src/context/AuthContext';
+import { AuthForm } from '@/components/ui/AuthForm';
+import { useAuth } from '@/context/AuthContext';
 
 export default function ForgotPasswordScreen() {
   const { resetPassword } = useAuth();

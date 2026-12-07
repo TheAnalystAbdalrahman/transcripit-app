@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { fetchAvailableLanguages, fetchYouTubeTranscript } from '@src/utils/youtube';
+import { fetchAvailableLanguages, fetchYouTubeTranscript } from '@/utils/youtube';
 import type { VideoTranscript, Language } from '@/types';
 
 interface UseTranscriptReturn {

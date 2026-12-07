@@ -1,7 +1,7 @@
-import { extractVideoId, normalizeSegmentsFromApi } from '@src/utils/youtube';
+import { extractVideoId, normalizeSegmentsFromApi } from '@/utils/youtube';
 
 // youtube.ts imports the API client, which imports the Supabase client.
-jest.mock('@src/services/supabase', () => ({ getAccessToken: jest.fn() }));
+jest.mock('@/services/supabase', () => ({ getAccessToken: jest.fn() }));
 
 const ID = 'dQw4w9WgXcQ';
 

@@ -2,8 +2,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import type { VideoTranscript } from '@/types';
-import { formatClock } from '@src/utils/time';
-import { isRTL } from '@src/utils/rtl';
+import { formatClock } from '@/utils/time';
+import { isRTL } from '@/utils/rtl';
 
 function getCacheDir(): string {
   const dir = FileSystem.cacheDirectory;

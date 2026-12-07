@@ -2,8 +2,8 @@ import { Pressable, Text, TextInput, View, StyleSheet } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 import { useState, useEffect } from 'react';
 import { config } from '@/constants/config';
-import { useTheme } from '@src/theme/ThemeContext';
-import { layout } from '@src/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { layout } from '@/theme';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;

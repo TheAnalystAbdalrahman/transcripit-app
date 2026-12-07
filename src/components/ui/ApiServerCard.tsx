@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Plug, RotateCcw, Check, X } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
-import { layout } from '@src/theme';
-import { useTheme } from '@src/theme/ThemeContext';
-import { Card } from '@src/components/ui/Card';
+import { layout } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { Card } from '@/components/ui/Card';
 import {
   checkReachability,
   getApiBaseOverride,
@@ -12,7 +12,7 @@ import {
   getBundledApiBaseUrl,
   normalizeBaseUrl,
   setApiBaseOverride,
-} from '@src/services/apiBase';
+} from '@/services/apiBase';
 
 const ICON = 18;
 const STROKE = 1.8;

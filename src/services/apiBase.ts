@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { config } from '@/constants/config';
-import { devToolsEnabled } from '@src/config/devTools';
-import { getAccessToken } from '@src/services/supabase';
+import { devToolsEnabled } from '@/config/devTools';
+import { getAccessToken } from '@/services/supabase';
 
 const STORAGE_KEY = '@transcripit_api_base_override';
 
