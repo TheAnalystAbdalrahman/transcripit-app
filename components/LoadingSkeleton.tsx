@@ -1,63 +1,74 @@
-import { View, Animated, StyleSheet } from 'react-native';
+import { useEffect } from 'react';
+import { View, StyleSheet, type DimensionValue } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '@src/theme/ThemeContext';
 import { layout } from '@src/theme';
-import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'react-native-reanimated';
-
-const ROWS = [1, 2, 3, 4, 5];
 
 /**
- * Shimmer placeholders for transcript rows.
- *
- * Styled from theme tokens rather than Tailwind classes: NativeWind was removed
- * because react-native-css-interop hard-requires Reanimated 4's worklets plugin,
- * which is incompatible with the old React Native architecture this app targets.
- * surfaceElevated/border give the same subtle contrast in both colour schemes
- * without branching on isDark.
+ * Line widths for each placeholder row. Mixed one- and two-line rows read as
+ * transcript text rather than a uniform grid.
+ */
+const ROWS: DimensionValue[][] = [
+  ['92%', '58%'],
+  ['84%'],
+  ['96%', '71%'],
+  ['66%'],
+  ['88%', '44%'],
+  ['79%'],
+  ['94%', '63%'],
+  ['72%'],
+];
+
+/**
+ * Placeholder for the transcript list. Each row has the same shape and spacing
+ * as a TranscriptView row (timestamp chip, then text lines on the 25 pt reading
+ * line height), so nothing jumps when the transcript arrives.
  */
 export function LoadingSkeleton() {
   const { colors } = useTheme();
-  const opacity = useRef(new Animated.Value(0.35)).current;
-  // React Native's Animated ignores the system Reduce Motion setting, so the
-  // shimmer checks it here and stays a static placeholder when it is on.
   const reduceMotion = useReducedMotion();
+  const opacity = useSharedValue(0.6);
 
   useEffect(() => {
     if (reduceMotion) {
-      opacity.setValue(0.6);
+      opacity.value = 0.6;
       return;
     }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(opacity, {
-          toValue: 0.35,
-          duration: 800,
-          useNativeDriver: true,
-        }),
-      ])
+    opacity.value = 0.35;
+    opacity.value = withRepeat(
+      withTiming(1, { duration: 800, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true
     );
-    loop.start();
-    return () => loop.stop();
+    return () => cancelAnimation(opacity);
   }, [opacity, reduceMotion]);
 
+  const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
+
   return (
-    <View style={styles.wrap}>
-      {ROWS.map((item) => (
-        <Animated.View
-          key={item}
-          style={[styles.row, { opacity, backgroundColor: colors.surfaceElevated }]}
-        >
-          <View style={[styles.thumb, { backgroundColor: colors.border }]} />
+    <View
+      style={styles.wrap}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading transcript"
+    >
+      {ROWS.map((lines, i) => (
+        <Animated.View key={i} style={[styles.row, pulse]}>
+          <View style={[styles.chip, { backgroundColor: colors.timestampBg }]} />
           <View style={styles.textCol}>
-            <View
-              style={[styles.line, styles.lineGap, { backgroundColor: colors.border, width: '90%' }]}
-            />
-            <View style={[styles.line, { backgroundColor: colors.border, width: '60%' }]} />
+            {lines.map((width, j) => (
+              <View key={j} style={styles.lineBox}>
+                <View style={[styles.line, { width, backgroundColor: colors.border }]} />
+              </View>
+            ))}
           </View>
         </Animated.View>
       ))}
@@ -65,30 +76,33 @@ export function LoadingSkeleton() {
   );
 }
 
+// Mirrors TranscriptView's row and segmentText metrics and TimestampChip's size.
+const LINE_HEIGHT = 25;
+
 const styles = StyleSheet.create({
   wrap: {
-    paddingHorizontal: layout.spacing.md,
+    flex: 1,
   },
   row: {
     flexDirection: 'row',
-    marginBottom: layout.spacing.md,
     padding: layout.spacing.md,
-    borderRadius: layout.radius.md,
+    gap: layout.spacing.sm,
+    alignItems: 'flex-start',
   },
-  thumb: {
-    width: 64,
-    height: 48,
-    borderRadius: layout.radius.sm,
+  chip: {
+    width: 46,
+    height: 20,
+    borderRadius: 6,
   },
   textCol: {
     flex: 1,
-    marginLeft: layout.spacing.md - 4,
+  },
+  lineBox: {
+    height: LINE_HEIGHT,
+    justifyContent: 'center',
   },
   line: {
-    height: 16,
-    borderRadius: 4,
-  },
-  lineGap: {
-    marginBottom: layout.spacing.sm,
+    height: 12,
+    borderRadius: 6,
   },
 });
