@@ -34,6 +34,7 @@ import { useAnimatedScreenBackground } from '@/theme/useAnimatedThemeColors';
 import { Card } from '@/components/ui/Card';
 import { ApiServerCard } from '@/components/ui/ApiServerCard';
 import { AccountCard } from '@/components/ui/AccountCard';
+import { useAuth } from '@/context/AuthContext';
 import { devToolsEnabled } from '@/config/devTools';
 import { TRANSLATION_LANGUAGES } from '@/constants/config';
 import { useSettingsStore } from '@/stores/useSettingsStore';
@@ -146,6 +147,7 @@ function ThemeToggle() {
 export function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { isConfigured: accountsEnabled } = useAuth();
   const animatedBg = useAnimatedScreenBackground();
   const defaultLanguage = useSettingsStore((s) => s.defaultLanguage);
   const setDefaultLanguage = useSettingsStore((s) => s.setDefaultLanguage);
@@ -187,11 +189,18 @@ export function SettingsScreen() {
           Settings
         </Text>
 
-        <Text style={[styles.sectionFirst, { color: colors.textMuted }]}>Account</Text>
-        <AccountCard />
+        {/* AccountCard renders nothing without Supabase config, so drop its heading too. */}
+        {accountsEnabled ? (
+          <>
+            <Text style={[styles.sectionFirst, { color: colors.textMuted }]}>Account</Text>
+            <AccountCard />
+          </>
+        ) : null}
 
         <View style={styles.sectionHeaderRow}>
-          <Text style={[styles.section, { color: colors.textMuted }]}>
+          <Text
+            style={[accountsEnabled ? styles.section : styles.sectionFirst, { color: colors.textMuted }]}
+          >
             Appearance
           </Text>
           <AppearanceAnimatedIcon />
