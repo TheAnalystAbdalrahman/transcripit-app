@@ -30,10 +30,8 @@ const apiUrl = resolveApiUrl();
 
 export const config = {
   apiUrl,
-  translateUrl: `${apiUrl}/translate`,
   maxHistoryItems: 10,
   searchDebounceMs: 300,
-  cacheExpirationMs: 24 * 60 * 60 * 1000,
 } as const;
 
 /** Target languages offered in the translate UI (ISO-style codes). */
@@ -55,22 +53,3 @@ export const TRANSLATION_LANGUAGES = [
   { code: 'uk', name: 'Ukrainian' },
   { code: 'vi', name: 'Vietnamese' },
 ] as const;
-
-export const typography = {
-  sizes: {
-    title: 24,
-    heading: 18,
-    body: 16,
-    caption: 12,
-    timestamp: 13,
-  },
-  spacing: {
-    xs: 4,
-    sm: 8,
-    md: 12,
-    lg: 16,
-    xl: 20,
-    xxl: 24,
-    xxxl: 32,
-  },
-} as const;

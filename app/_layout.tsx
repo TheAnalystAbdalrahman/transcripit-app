@@ -11,7 +11,6 @@ import { ThemeProvider } from '@src/theme/ThemeContext';
 import { ThemedStatusBar } from '@src/theme/ThemedStatusBar';
 import { loadApiBaseOverride } from '@src/services/apiBase';
 import { AuthProvider } from '@src/context/AuthContext';
-import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -19,8 +18,6 @@ SplashScreen.preventAutoHideAsync();
 export { AppErrorBoundary as ErrorBoundary } from '@src/components/ui/AppErrorBoundary';
 
 export default function RootLayout() {
-  useFrameworkReady();
-
   const [fontsLoaded] = useFonts({
     SpaceGrotesk_700Bold,
     SpaceGrotesk_600SemiBold,

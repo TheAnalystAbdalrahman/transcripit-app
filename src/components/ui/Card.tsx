@@ -16,10 +16,8 @@ export function Card({ children, style, ...rest }: ViewProps) {
         animatedBg,
         {
           borderColor: colors.border,
-          ...Platform.select({
-            ios: cardShadowStyle(isDark),
-            android: cardShadowStyle(isDark),
-          }),
+          // No shadow on web, as before.
+          ...(Platform.OS === 'web' ? null : cardShadowStyle(isDark)),
         },
         style,
       ]}

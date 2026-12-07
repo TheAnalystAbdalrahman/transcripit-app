@@ -17,8 +17,6 @@ import Animated, {
 import {
   Home,
   Settings2,
-  Library,
-  Upload,
   type LucideIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -39,8 +37,6 @@ const ACTIVE_SCALE = 1.1;
  */
 const TAB_ICONS: Record<string, LucideIcon> = {
   index: Home,
-  library: Library,
-  upload: Upload,
   settings: Settings2,
 };
 

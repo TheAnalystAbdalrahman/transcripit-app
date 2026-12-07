@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   Text,
   StyleSheet,
@@ -42,17 +42,14 @@ export function HomeScreen() {
   const { colors } = useTheme();
   const animatedBg = useAnimatedScreenBackground();
   const { paste } = useClipboard();
-  const { history, isLoaded, loadHistory, removeFromHistory } = useHistory();
+  // The root layout loads history once at startup.
+  const { history, isLoaded, removeFromHistory } = useHistory();
   const { isOffline } = useNetworkStatus();
 
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   useAnnounce(error);
   const shakeX = useSharedValue(0);
-
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
 
   const shakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shakeX.value }],

@@ -7,9 +7,5 @@ export function useClipboard() {
     return text ?? '';
   }, []);
 
-  const copy = useCallback(async (text: string) => {
-    await Clipboard.setStringAsync(text);
-  }, []);
-
-  return { paste, copy };
+  return { paste };
 }
