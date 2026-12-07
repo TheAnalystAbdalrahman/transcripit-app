@@ -112,9 +112,10 @@ than silently sending requests nowhere.
 | `npm run build:web` | Static web export |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | `expo lint` |
+| `npm test` | Jest unit tests (`jest-expo`) for the pure logic: time formatting, URL parsing, export, error copy, secure storage |
 | `npm run verify:auth` | Check the Supabase auth setup |
 
-CI runs `typecheck` and `lint` on every push to `main` and on every pull request.
+CI checks Expo package versions and runs `typecheck`, `lint`, `test` and the web export on every push to `main` and on every pull request.
 
 ## Builds
 
@@ -157,7 +158,7 @@ Known gaps, roughly in priority order:
   back fetches it again, and nothing is readable offline.
 - **Share from YouTube:** there is no share target yet, so links have to be pasted.
 - **History sync:** recent videos stay on the device only, even when signed in.
-- **Tests and monitoring:** no unit tests, error reporting or analytics yet.
+- **Tests and monitoring:** unit tests cover pure logic only; there are no component tests, error reporting or analytics yet.
 - **Final artwork:** the icon and splash are placeholders.
 
 Product, business and design thinking behind these lives in [`docs/`](docs/README.md).
