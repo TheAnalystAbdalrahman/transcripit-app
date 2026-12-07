@@ -22,6 +22,7 @@ import {
   Globe,
   Trash2,
   ChevronRight,
+  Check,
   Smartphone as SmartphoneIcon,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -259,49 +260,68 @@ export function SettingsScreen() {
         </Card>
       </ScrollView>
 
-      <Modal visible={showLang} transparent animationType="fade">
-        <TouchableOpacity
-          // Not a screen-reader target: it wraps the sheet, and an accessible
-          // parent would hide every option inside it. Cancel / back close it.
-          accessible={false}
-          style={[styles.modalBg, { backgroundColor: colors.overlay }]}
-          activeOpacity={1}
-          onPress={() => setShowLang(false)}
-        >
-          <View style={[styles.modalBox, { backgroundColor: colors.surfaceElevated }]}>
-            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+      <Modal
+        visible={showLang}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setShowLang(false)}
+      >
+        <View style={styles.modalBg}>
+          {/* A sibling of the dialog, not its parent, so it never hides the
+              options from screen readers. Android back also closes. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            onPress={() => setShowLang(false)}
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}
+          />
+          <View
+            accessibilityViewIsModal
+            style={[styles.modalBox, { backgroundColor: colors.surfaceElevated }]}
+          >
+            <Text
+              accessibilityRole="header"
+              style={[styles.modalTitle, { color: colors.textPrimary }]}
+            >
               Preferred captions
             </Text>
-            {languages.map((lang) => (
-              <TouchableOpacity
-                accessibilityRole="radio"
-                accessibilityLabel={lang.name}
-                accessibilityState={{ checked: lang.code === defaultLanguage }}
-                key={lang.code}
-                style={styles.langRow}
-                onPress={async () => {
-                  await setDefaultLanguage(lang.code);
-                  setShowLang(false);
-                  Haptics.selectionAsync();
-                }}
-              >
-                <Text
-                  style={[
-                    styles.langText,
-                    {
-                      color:
-                        defaultLanguage === lang.code
-                          ? colors.accent
-                          : colors.textPrimary,
-                    },
-                  ]}
-                >
-                  {lang.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            <ScrollView style={styles.langList}>
+              {languages.map((lang) => {
+                const selected = lang.code === defaultLanguage;
+                return (
+                  <TouchableOpacity
+                    accessibilityRole="radio"
+                    accessibilityLabel={lang.name}
+                    accessibilityState={{ checked: selected }}
+                    key={lang.code}
+                    style={styles.langRow}
+                    onPress={async () => {
+                      await setDefaultLanguage(lang.code);
+                      setShowLang(false);
+                      Haptics.selectionAsync();
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.langText,
+                        {
+                          color: selected ? colors.accent : colors.textPrimary,
+                          fontFamily: selected ? layout.font.bodySemiBold : layout.font.body,
+                        },
+                      ]}
+                    >
+                      {lang.name}
+                    </Text>
+                    {selected ? (
+                      <Check size={ICON} color={colors.accent} strokeWidth={STROKE} />
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
           </View>
-        </TouchableOpacity>
+        </View>
       </Modal>
     </Animated.View>
   );
@@ -360,12 +380,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: layout.spacing.lg,
   },
-  modalBox: { borderRadius: layout.radius.lg, padding: layout.spacing.md },
+  modalBox: {
+    maxHeight: '80%',
+    borderRadius: layout.radius.lg,
+    padding: layout.spacing.md,
+  },
   modalTitle: {
     fontSize: 18,
     fontFamily: layout.font.displaySemiBold,
     marginBottom: layout.spacing.sm,
   },
-  langRow: { paddingVertical: layout.spacing.sm },
+  langList: { flexGrow: 0 },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+    paddingVertical: layout.spacing.sm,
+  },
   langText: { fontSize: 16, fontFamily: layout.font.body },
 });
